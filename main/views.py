@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+import json
 from .models import Contact, Education, Experience, Project, About, DailyHoroscope
 from .nepali_date_converter import NepaliDateConverter
 
@@ -238,3 +240,73 @@ def get_zodiac_date_range(sign):
         'pisces': 'Feb 20 - Mar 20',
     }
     return date_ranges.get(sign, '')
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def convert_date_api(request):
+    """API endpoint for date conversion"""
+    try:
+        data = json.loads(request.body)
+        date_str = data.get('date')
+        conversion_type = data.get('conversion_type')
+
+        if not date_str or not conversion_type:
+            return JsonResponse({
+                'success': False,
+                'error': 'Date and conversion type are required'
+            }, status=400)
+
+        # Initialize the converter
+        converter = NepaliDateConverter()
+
+        try:
+            # Parse the date string
+            year, month, day = map(int, date_str.split('-'))
+
+            if conversion_type == 'ad_to_bs':
+                # Convert AD to BS
+                converted_date = converter.ad_to_bs(year, month, day)
+                result = {
+                    'success': True,
+                    'original_date': date_str,
+                    'original_format': 'AD',
+                    'converted_date': converted_date,
+                    'converted_format': 'BS'
+                }
+            elif conversion_type == 'bs_to_ad':
+                # Convert BS to AD
+                converted_date = converter.bs_to_ad(year, month, day)
+                result = {
+                    'success': True,
+                    'original_date': date_str,
+                    'original_format': 'BS',
+                    'converted_date': converted_date,
+                    'converted_format': 'AD'
+                }
+            else:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Invalid conversion type'
+                }, status=400)
+
+            return JsonResponse(result)
+
+        except ValueError as e:
+            # If conversion fails, return error
+            return JsonResponse({
+                'success': False,
+                'error': f'Date conversion failed: {str(e)}',
+                'original_date': date_str,
+                'original_format': 'AD' if conversion_type == 'ad_to_bs' else 'BS'
+            })
+
+    except json.JSONDecodeError:
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid JSON data'
+        }, status=400)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': f'Server error: {str(e)}'
+        }, status=500)

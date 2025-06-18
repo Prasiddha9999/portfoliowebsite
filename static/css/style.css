@@ -2320,6 +2320,99 @@ img {
     color: #ff6b9d !important;
 }
 
+/* Enhanced Date Converter Styles */
+.conversion-type-selector .btn-group {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.date-input-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.conversion-result {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.conversion-success {
+    text-align: center;
+}
+
+.result-header h5 {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.conversion-display {
+    margin: 1.5rem 0;
+}
+
+.date-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: white;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.date-card:hover {
+    transform: translateY(-5px);
+}
+
+.original-date {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.converted-date {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.date-card-header {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.date-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.date-format {
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.conversion-note .alert {
+    background: rgba(23, 162, 184, 0.1);
+    border: 1px solid rgba(23, 162, 184, 0.3);
+    color: #17a2b8;
+}
+
+.conversion-actions {
+    margin-top: 1.5rem;
+}
+
+.conversion-error .alert {
+    background: rgba(220, 53, 69, 0.1);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #dc3545;
+}
+
 /* Conversion Result Styles */
 .conversion-result {
     background: #f8f9fa;
@@ -2415,6 +2508,16 @@ img {
     color: rgba(255, 255, 255, 0.9);
 }
 
+.dark-mode .date-input-section {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .conversion-result {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .services-header-content {
@@ -2489,6 +2592,19 @@ img {
     .boy-name, .girl-name {
         display: block;
         margin: 0.5rem 0;
+    }
+
+    .date-card {
+        margin-bottom: 1rem;
+    }
+
+    .date-value {
+        font-size: 1.2rem;
+    }
+
+    .conversion-actions .btn {
+        margin: 0.25rem;
+        width: 100%;
     }
 }
 

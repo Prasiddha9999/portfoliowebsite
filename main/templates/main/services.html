@@ -121,45 +121,46 @@
                 <button class="close-btn" onclick="closeDateConverter()">&times;</button>
             </div>
             <div class="service-modal-body">
-                <form method="post" class="date-converter-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="date_converter" value="1">
-                    <div class="mb-3">
-                        <label for="date" class="form-label">Date (YYYY-MM-DD)</label>
-                        <input type="date" class="form-control" id="date" name="date" required>
-                        <div class="form-text">
-                            <small>Examples: 2059-06-09 (BS) ↔ 2002-09-25 (AD)</small>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Conversion Type</label>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="conversion_type" id="en_to_np" value="en_to_np" checked>
-                            <label class="form-check-label" for="en_to_np">
-                                AD to BS (English to Nepali)
+                {% csrf_token %}
+                <div class="date-converter-app">
+                    <!-- Conversion Type Selection -->
+                    <div class="conversion-type-selector mb-4">
+                        <label class="form-label">Conversion Type:</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="conversionType" id="adToBs" value="ad_to_bs" checked>
+                            <label class="btn btn-outline-success" for="adToBs">
+                                <i class="fas fa-arrow-right me-2"></i>AD → BS
                             </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="conversion_type" id="np_to_en" value="np_to_en">
-                            <label class="form-check-label" for="np_to_en">
-                                BS to AD (Nepali to English)
+                            <input type="radio" class="btn-check" name="conversionType" id="bsToAd" value="bs_to_ad">
+                            <label class="btn btn-outline-info" for="bsToAd">
+                                <i class="fas fa-arrow-left me-2"></i>BS → AD
                             </label>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Convert Date</button>
-                </form>
 
-                {% if converted_date %}
-                <div class="conversion-result mt-4">
-                    <h5>Conversion Result:</h5>
-                    <div class="result-item">
-                        <strong>Original:</strong> {{ date_input }} ({{ original_format }})
+                    <!-- Date Input Section -->
+                    <div class="date-input-section mb-4">
+                        <label for="dateInput" class="form-label">
+                            <span id="dateInputLabel">Enter Date (YYYY-MM-DD):</span>
+                        </label>
+                        <input type="text" class="form-control" id="dateInput" placeholder="2024-06-18" pattern="\d{4}-\d{2}-\d{2}" required>
+                        <div class="form-text">
+                            <small id="dateInputHelp">Format: YYYY-MM-DD (e.g., 2024-06-18 for AD or 2081-03-04 for BS)</small>
+                        </div>
                     </div>
-                    <div class="result-item">
-                        <strong>Converted:</strong> {{ converted_date }} ({{ converted_format }})
+
+                    <!-- Convert Button -->
+                    <div class="text-center mb-4">
+                        <button class="btn btn-primary btn-lg" onclick="convertDate()">
+                            <i class="fas fa-exchange-alt me-2"></i>Convert Date
+                        </button>
+                    </div>
+
+                    <!-- Conversion Result -->
+                    <div class="conversion-result" id="conversionResult" style="display: none;">
+                        <!-- Results will be displayed here -->
                     </div>
                 </div>
-                {% endif %}
             </div>
         </div>
     </div>
