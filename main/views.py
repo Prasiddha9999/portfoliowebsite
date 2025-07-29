@@ -1,9 +1,12 @@
+import os
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
+from django.conf import settings
+from django.views.static import serve
 import json
 from .models import (
     Contact, Education, Experience, Project, About, DailyHoroscope,
@@ -333,3 +336,31 @@ def convert_date_api(request):
             'success': False,
             'error': f'Server error: {str(e)}'
         }, status=500)
+
+
+# Custom static file serving views for production hosting
+def serve_static(request, path):
+    """
+    Custom static file serving for production hosting environments
+    """
+    # Try serving from STATIC_ROOT first
+    static_root_path = os.path.join(settings.STATIC_ROOT, path)
+    if os.path.exists(static_root_path):
+        return serve(request, path, document_root=settings.STATIC_ROOT)
+
+    # Fallback to STATICFILES_DIRS
+    if hasattr(settings, 'STATICFILES_DIRS') and settings.STATICFILES_DIRS:
+        for static_dir in settings.STATICFILES_DIRS:
+            static_dir_path = os.path.join(static_dir, path)
+            if os.path.exists(static_dir_path):
+                return serve(request, path, document_root=static_dir)
+
+    # File not found
+    raise Http404("Static file not found")
+
+
+def serve_media(request, path):
+    """
+    Custom media file serving for production hosting environments
+    """
+    return serve(request, path, document_root=settings.MEDIA_ROOT)
