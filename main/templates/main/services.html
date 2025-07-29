@@ -109,6 +109,31 @@
                     </div>
                 </div>
 
+                <!-- Manual Services from Admin Panel -->
+                {% for service in manual_services %}
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{% cycle '400' '500' '600' '700' '800' '900' %}">
+                    <div class="service-card h-100">
+                        <div class="service-icon">
+                            <i class="{{ service.icon }}"></i>
+                        </div>
+                        <h4>{{ service.service_name }}</h4>
+                        <p>{{ service.service_description }}</p>
+                        <a href="{{ service.button_link }}" class="btn btn-primary" target="_blank">
+                            <i class="fas fa-external-link-alt me-2"></i>{{ service.button_name }}
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- No manual services message -->
+                <div class="col-12 text-center" data-aos="fade-up">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>No additional services configured.</strong><br>
+                        Add new services through the admin panel to display them here.
+                    </div>
+                </div>
+                {% endfor %}
+
             </div>
         </div>
     </section>

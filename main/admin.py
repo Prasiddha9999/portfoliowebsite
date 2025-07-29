@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Contact, Education, Experience, Project, About, DailyHoroscope
+from .models import (
+    Contact, Education, Experience, Project, About, DailyHoroscope,
+    PersonalInfo, Skill, Service, SiteConfiguration, Expertise
+)
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
@@ -210,3 +213,115 @@ class DailyHoroscopeAdmin(admin.ModelAdmin):
         updated = queryset.update(is_active=False)
         self.message_user(request, f'{updated} horoscopes marked as inactive.')
     mark_inactive.short_description = "Mark selected horoscopes as inactive"
+
+
+@admin.register(PersonalInfo)
+class PersonalInfoAdmin(admin.ModelAdmin):
+    list_display = ('name', 'title', 'email', 'phone', 'is_active', 'updated_at')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('name', 'title', 'email')
+    readonly_fields = ('created_at', 'updated_at')
+
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('name', 'title', 'bio', 'profile_image', 'resume_file', 'is_active')
+        }),
+        ('Contact Information', {
+            'fields': ('email', 'phone', 'location')
+        }),
+        ('Social Media Links', {
+            'fields': ('linkedin_url', 'github_url', 'twitter_url', 'facebook_url', 'instagram_url'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+@admin.register(Skill)
+class SkillAdmin(admin.ModelAdmin):
+    list_display = ('name', 'skill_type', 'proficiency', 'order', 'is_active')
+    list_filter = ('skill_type', 'is_active', 'created_at')
+    search_fields = ('name', 'description')
+    list_editable = ('proficiency', 'order', 'is_active')
+    ordering = ('skill_type', 'order', 'name')
+
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('name', 'skill_type', 'proficiency', 'icon', 'order', 'is_active')
+        }),
+        ('Description', {
+            'fields': ('description',)
+        }),
+    )
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ('service_name', 'button_name', 'order', 'is_active', 'updated_at')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('service_name', 'service_description', 'button_name')
+    list_editable = ('order', 'is_active')
+    ordering = ('order', 'service_name')
+
+    fieldsets = (
+        ('Service Information', {
+            'fields': ('icon', 'service_name', 'service_description', 'order', 'is_active'),
+            'description': 'Basic service information and display settings'
+        }),
+        ('Button Configuration', {
+            'fields': ('button_name', 'button_link'),
+            'description': 'Configure the action button for this service'
+        }),
+    )
+
+
+@admin.register(Expertise)
+class ExpertiseAdmin(admin.ModelAdmin):
+    list_display = ('text', 'order', 'is_active', 'created_at')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('text',)
+    list_editable = ('order', 'is_active')
+    ordering = ('order', 'text')
+
+    fieldsets = (
+        ('Expertise Information', {
+            'fields': ('text', 'order', 'is_active'),
+            'description': 'Add expertise text that will appear in the hero section typing animation'
+        }),
+    )
+
+
+@admin.register(SiteConfiguration)
+class SiteConfigurationAdmin(admin.ModelAdmin):
+    list_display = ('site_title', 'is_active', 'updated_at')
+    list_filter = ('is_active', 'created_at')
+    readonly_fields = ('created_at', 'updated_at')
+
+    fieldsets = (
+        ('Site Information', {
+            'fields': ('site_title', 'site_description', 'logo', 'favicon', 'is_active')
+        }),
+        ('Hero Section', {
+            'fields': ('hero_title', 'hero_subtitle', 'hero_description')
+        }),
+        ('Footer', {
+            'fields': ('footer_text',)
+        }),
+        ('Colors', {
+            'fields': ('primary_color', 'secondary_color'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def has_delete_permission(self, request, obj=None):
+        """Prevent deletion if it's the only SiteConfiguration instance"""
+        if SiteConfiguration.objects.count() <= 1:
+            return False
+        return super().has_delete_permission(request, obj)

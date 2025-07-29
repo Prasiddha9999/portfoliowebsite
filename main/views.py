@@ -5,7 +5,10 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 import json
-from .models import Contact, Education, Experience, Project, About, DailyHoroscope
+from .models import (
+    Contact, Education, Experience, Project, About, DailyHoroscope,
+    PersonalInfo, Skill, Service, SiteConfiguration, Expertise
+)
 from .nepali_date_converter import NepaliDateConverter
 
 @csrf_exempt
@@ -83,47 +86,67 @@ def index(request):
 
             return redirect('index')
 
-    # Get active About section
+    # Get all dynamic data for the homepage
+    personal_info = PersonalInfo.objects.filter(is_active=True).first()
+    site_config = SiteConfiguration.objects.filter(is_active=True).first()
     about_section = About.objects.filter(is_active=True).first()
 
+    # Get skills by category
+    technical_skills = Skill.objects.filter(is_active=True, skill_type='technical')
+    soft_skills = Skill.objects.filter(is_active=True, skill_type='soft')
+    languages = Skill.objects.filter(is_active=True, skill_type='language')
+    tools = Skill.objects.filter(is_active=True, skill_type='tool')
+
+    # Get expertise for typing animation
+    expertise = Expertise.objects.filter(is_active=True)
+
+    # Get projects
+    projects = Project.objects.filter(is_active=True).order_by('order', '-created_at')
+    featured_projects = Project.objects.filter(is_active=True, is_featured=True)[:3]
+
     context = {
-        'name': 'Prasiddha Regmi',
-        'title': 'Full Stack Web Application Developer',
-        'email': 'regmisailesh9999@gmail.com',
-        'phone': '+977-9863144095',
-        'location': 'Kohalpur - 10, Banke',
-        'location_link': 'https://g.co/kgs/3UCF7nh',
-        'github': 'https://github.com/Prasiddha9999',
-        'linkedin': 'https://www.linkedin.com/in/prasiddha-regmi-693763211/',
+        # Dynamic personal information
+        'personal_info': personal_info,
+        'site_config': site_config,
         'about_section': about_section,
-        'skills': {
-            'technical': [
-                {'name': 'Python', 'percentage': 90},
-                {'name': 'Django Framework', 'percentage': 85},
-                {'name': 'HTML, CSS, JavaScript', 'percentage': 80},
-                {'name': 'SQL / NoSQL', 'percentage': 75},
-                {'name': 'C, Java, C#', 'percentage': 70},
-                {'name': 'AI, Data Science, ML, DL', 'percentage': 65},
-                {'name': 'Azure, AWS', 'percentage': 60},
-            ],
-            'soft': [
-                {'name': 'Communication', 'icon': 'fas fa-comments'},
-                {'name': 'Problem Solving', 'icon': 'fas fa-lightbulb'},
-                {'name': 'Leadership', 'icon': 'fas fa-users'},
-                {'name': 'Time Management', 'icon': 'fas fa-clock'},
-                {'name': 'Research', 'icon': 'fas fa-search'},
-            ],
-            'languages': ['English', 'Hindi', 'Nepali']
-        },
+
+        # Skills organized by category
+        'technical_skills': technical_skills,
+        'soft_skills': soft_skills,
+        'languages': languages,
+        'tools': tools,
+
+        # Expertise for typing animation
+        'expertise': expertise,
+
+        # Projects and other content
+        'projects': projects,
+        'featured_projects': featured_projects,
         'experience': Experience.objects.filter(is_active=True).order_by('order', '-created_at'),
         'education': Education.objects.filter(is_active=True).order_by('order', '-created_at'),
-        'projects': Project.objects.filter(is_active=True).order_by('order', '-created_at')
+
+        # Fallback data if no PersonalInfo exists
+        'name': personal_info.name if personal_info else 'Your Name',
+        'title': personal_info.title if personal_info else 'Your Title',
+        'email': personal_info.email if personal_info else 'your@email.com',
+        'phone': personal_info.phone if personal_info else '+977-XXXXXXXXX',
+        'location': personal_info.location if personal_info else 'Your Location',
+        'github': personal_info.github_url if personal_info else '#',
+        'linkedin': personal_info.linkedin_url if personal_info else '#',
     }
     return render(request, 'main/index.html', context)
 
 def services(request):
+    # Get dynamic data for services page
+    personal_info = PersonalInfo.objects.filter(is_active=True).first()
+    site_config = SiteConfiguration.objects.filter(is_active=True).first()
+    manual_services = Service.objects.filter(is_active=True)
+
     context = {
-        'name': 'Prasiddha',
+        'personal_info': personal_info,
+        'site_config': site_config,
+        'manual_services': manual_services,
+        'name': personal_info.name if personal_info else 'Your Name',
     }
 
     # Handle date converter form submission

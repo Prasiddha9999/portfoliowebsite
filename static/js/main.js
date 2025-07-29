@@ -13,13 +13,23 @@ document.addEventListener('DOMContentLoaded', function() {
         offset: 50
     });
 
-    // Typed.js for animated text in hero section
+    // Typed.js for animated text in hero section with dynamic expertise
+    const expertiseStrings = window.expertiseData || [
+        'Full Stack Developer',
+        'Python Expert',
+        'Django Specialist',
+        'Web Application Developer'
+    ];
+
     const options = {
-        strings: ['Full Stack Web Developer', 'Python Developer', 'Django Expert', 'Data Scientist'],
+        strings: expertiseStrings,
         typeSpeed: 50,
         backSpeed: 30,
         backDelay: 2000,
-        loop: true
+        loop: true,
+        showCursor: false,
+        autoInsertCss: false,
+        contentType: 'text'
     };
 
     const typed = new Typed('.typed-text', options);

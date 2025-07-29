@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ name }} - {{ title }} - Portfolio Website">
+    <meta name="description" content="{% if site_config %}{{ site_config.site_description }}{% else %}{{ name }} - {{ title }} - Portfolio Website{% endif %}">
     <meta name="keywords" content="portfolio, web developer, {{ name }}, developer">
     <meta name="author" content="{{ name }}">
-    <title>{{ name }} - Portfolio</title>
+    <title>{% if site_config %}{{ site_config.site_title }}{% else %}{{ name }} - Portfolio{% endif %}</title>
+    {% if site_config.favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ site_config.favicon.url }}">
+    {% endif %}
     {% load static %}
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,7 +81,11 @@
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
             <a class="navbar-brand" href="/" onclick="window.location.reload();">
-                <img src="{% static 'img/logo.png' %}" alt="{{ name }}" class="navbar-logo">
+                {% if site_config.logo %}
+                    <img src="{{ site_config.logo.url }}" alt="{{ name }}" class="navbar-logo">
+                {% else %}
+                    <img src="{% static 'img/logo.png' %}" alt="{{ name }}" class="navbar-logo">
+                {% endif %}
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -116,16 +123,32 @@
         <div class="container h-100">
             <div class="row h-100 align-items-center">
                 <div class="col-md-6" data-aos="fade-right" data-aos-duration="1000">
-                    <h1 class="display-4 fw-bold">Hi, I'm {{ name }}</h1>
+                    <h1 class="display-4 fw-bold">
+                        {% if site_config %}{{ site_config.hero_title }}{% else %}Hi, I'm {{ name }}{% endif %}
+                    </h1>
                     <h2 class="typed-text"></h2>
-                    <p class="lead">{{ title }}</p>
+                    <p class="lead">
+                        {% if site_config %}{{ site_config.hero_subtitle }}{% else %}{{ title }}{% endif %}
+                    </p>
+                    {% if site_config.hero_description %}
+                    <p class="hero-description">{{ site_config.hero_description }}</p>
+                    {% endif %}
                     <div class="hero-btns">
                         <a href="#contact" class="btn btn-primary me-3">Contact Me</a>
                         <a href="/services/" class="btn btn-secondary btn-services">My Services</a>
+                        {% if personal_info.resume_file %}
+                        <a href="{{ personal_info.resume_file.url }}" class="btn btn-outline-primary" target="_blank">
+                            <i class="fas fa-download me-2"></i>Download Resume
+                        </a>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="col-md-6 text-center" data-aos="fade-left" data-aos-duration="1000">
-                    <img src="{% static 'img/profile.png' %}" alt="{{ name }}" class="img-fluid hero-img">
+                    {% if personal_info.profile_image %}
+                        <img src="{{ personal_info.profile_image.url }}" alt="{{ name }}" class="img-fluid hero-img">
+                    {% else %}
+                        <img src="{% static 'img/profile.png' %}" alt="{{ name }}" class="img-fluid hero-img">
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -233,36 +256,63 @@
                 <div class="col-md-6" data-aos="fade-right">
                     <div class="skills-container">
                         <h3 class="mb-4">Technical Skills</h3>
-                        {% for skill in skills.technical %}
+                        {% for skill in technical_skills %}
                         <div class="skill-item">
                             <div class="skill-info">
-                                <h4>{{ skill.name }} <span>{{ skill.percentage }}%</span></h4>
+                                <h4>{{ skill.name }} <span>{{ skill.proficiency }}%</span></h4>
                                 <div class="progress">
-                                    <div class="progress-bar" role="progressbar" style="width: {{ skill.percentage }}%;" aria-valuenow="{{ skill.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    <div class="progress-bar" role="progressbar" style="width: {{ skill.proficiency }}%;" aria-valuenow="{{ skill.proficiency }}" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
                             </div>
                         </div>
+                        {% empty %}
+                        <p>No technical skills added yet.</p>
                         {% endfor %}
                     </div>
                 </div>
                 <div class="col-md-6" data-aos="fade-left">
                     <h3 class="mb-4">Soft Skills</h3>
                     <div class="row">
-                        {% for skill in skills.soft %}
+                        {% for skill in soft_skills %}
                         <div class="col-6 mb-4">
                             <div class="soft-skill-item">
                                 <i class="{{ skill.icon }}"></i>
                                 <h4>{{ skill.name }}</h4>
                             </div>
                         </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <p>No soft skills added yet.</p>
+                        </div>
                         {% endfor %}
+
+                        {% if languages %}
                         <div class="col-6 mb-4">
                             <div class="soft-skill-item">
                                 <i class="fas fa-globe"></i>
                                 <h4>Languages</h4>
-                                <p>{{ skills.languages|join:", " }}</p>
+                                <p>
+                                    {% for lang in languages %}
+                                        {{ lang.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
                             </div>
                         </div>
+                        {% endif %}
+
+                        {% if tools %}
+                        <div class="col-6 mb-4">
+                            <div class="soft-skill-item">
+                                <i class="fas fa-tools"></i>
+                                <h4>Tools</h4>
+                                <p>
+                                    {% for tool in tools %}
+                                        {{ tool.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -461,33 +511,80 @@
             <div class="row">
                 <div class="col-md-6" data-aos="fade-right">
                     <div class="contact-info">
+                        {% if personal_info.location %}
                         <div class="contact-item">
                             <div class="icon">
                                 <i class="fas fa-map-marker-alt"></i>
                             </div>
                             <div class="text">
                                 <h3>Location</h3>
-                                <p><a href="{{ location_link }}" target="_blank" class="location-link">{{ location }}</a></p>
+                                <p>{{ personal_info.location }}</p>
                             </div>
                         </div>
+                        {% endif %}
+
+                        {% if personal_info.email %}
                         <div class="contact-item">
                             <div class="icon">
                                 <i class="fas fa-envelope"></i>
                             </div>
                             <div class="text">
                                 <h3>Email</h3>
-                                <p>{{ email }}</p>
+                                <p><a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a></p>
                             </div>
                         </div>
+                        {% endif %}
+
+                        {% if personal_info.phone %}
                         <div class="contact-item">
                             <div class="icon">
                                 <i class="fas fa-phone"></i>
                             </div>
                             <div class="text">
                                 <h3>Phone</h3>
-                                <p>{{ phone }}</p>
+                                <p><a href="tel:{{ personal_info.phone }}">{{ personal_info.phone }}</a></p>
                             </div>
                         </div>
+                        {% endif %}
+
+                        <!-- Social Media Links -->
+                        {% if personal_info.linkedin_url or personal_info.github_url or personal_info.twitter_url or personal_info.facebook_url or personal_info.instagram_url %}
+                        <div class="contact-item">
+                            <div class="icon">
+                                <i class="fas fa-share-alt"></i>
+                            </div>
+                            <div class="text">
+                                <h3>Follow Me</h3>
+                                <div class="social-links">
+                                    {% if personal_info.linkedin_url %}
+                                    <a href="{{ personal_info.linkedin_url }}" target="_blank" class="social-link">
+                                        <i class="fab fa-linkedin"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if personal_info.github_url %}
+                                    <a href="{{ personal_info.github_url }}" target="_blank" class="social-link">
+                                        <i class="fab fa-github"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if personal_info.twitter_url %}
+                                    <a href="{{ personal_info.twitter_url }}" target="_blank" class="social-link">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if personal_info.facebook_url %}
+                                    <a href="{{ personal_info.facebook_url }}" target="_blank" class="social-link">
+                                        <i class="fab fa-facebook"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if personal_info.instagram_url %}
+                                    <a href="{{ personal_info.instagram_url }}" target="_blank" class="social-link">
+                                        <i class="fab fa-instagram"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="col-md-6" data-aos="fade-left">
@@ -524,18 +621,42 @@
                 <div class="col-md-6">
                     <h3>{{ name }}</h3>
                     <p>{{ title }}</p>
+                    {% if personal_info.bio %}
+                    <p class="footer-bio">{{ personal_info.bio|truncatewords:20 }}</p>
+                    {% endif %}
                 </div>
                 <div class="col-md-6 text-md-end">
                     <div class="social-links">
-                        <a href="{{ github }}" target="_blank" class="social-link"><i class="fab fa-github"></i></a>
-                        <a href="{{ linkedin }}" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>
-                        <a href="mailto:{{ email }}" class="social-link"><i class="fas fa-envelope"></i></a>
+                        {% if personal_info.github_url %}
+                        <a href="{{ personal_info.github_url }}" target="_blank" class="social-link"><i class="fab fa-github"></i></a>
+                        {% endif %}
+                        {% if personal_info.linkedin_url %}
+                        <a href="{{ personal_info.linkedin_url }}" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>
+                        {% endif %}
+                        {% if personal_info.email %}
+                        <a href="mailto:{{ personal_info.email }}" class="social-link"><i class="fas fa-envelope"></i></a>
+                        {% endif %}
+                        {% if personal_info.twitter_url %}
+                        <a href="{{ personal_info.twitter_url }}" target="_blank" class="social-link"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if personal_info.facebook_url %}
+                        <a href="{{ personal_info.facebook_url }}" target="_blank" class="social-link"><i class="fab fa-facebook"></i></a>
+                        {% endif %}
+                        {% if personal_info.instagram_url %}
+                        <a href="{{ personal_info.instagram_url }}" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
             <div class="row mt-3">
                 <div class="col-12 text-center">
-                    <p class="copyright">&copy; {% now "Y" %} {{ name }}. All Rights Reserved.</p>
+                    <p class="copyright">
+                        {% if site_config.footer_text %}
+                            {{ site_config.footer_text }}
+                        {% else %}
+                            &copy; {% now "Y" %} {{ name }}. All Rights Reserved.
+                        {% endif %}
+                    </p>
                 </div>
             </div>
         </div>
@@ -552,6 +673,22 @@
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
     <!-- AOS Animation Library -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Dynamic Expertise Data -->
+    <script>
+        // Pass expertise data to JavaScript
+        window.expertiseData = [
+            {% for exp in expertise %}
+                "{{ exp.text|escapejs }}"{% if not forloop.last %},{% endif %}
+            {% empty %}
+                "Full Stack Developer",
+                "Python Expert",
+                "Django Specialist",
+                "Web Application Developer"
+            {% endfor %}
+        ];
+    </script>
+
     <!-- Custom JS -->
     <script src="{% static 'js/main.js' %}"></script>
 </body>

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from main.models import DailyHoroscope
+from main.models import DailyHoroscope, PersonalInfo, Skill, Service, Testimonial, SiteConfiguration
 import random
 
 class Command(BaseCommand):

@@ -2608,6 +2608,119 @@ img {
     }
 }
 
+/* Social Links Styling */
+.social-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 1.1rem;
+}
+
+.social-link:hover {
+    background: var(--secondary-color);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.contact-item .social-links {
+    margin-top: 0.5rem;
+}
+
+.contact-item .social-links .social-link {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+}
+
+/* Footer Bio */
+.footer-bio {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+}
+
+/* Hero Description */
+.hero-description {
+    font-size: 1.1rem;
+    margin: 1rem 0;
+    opacity: 0.9;
+}
+
+/* Dynamic Content Fallbacks */
+.no-content-message {
+    text-align: center;
+    padding: 2rem;
+    color: #666;
+    font-style: italic;
+}
+
+.dark-mode .no-content-message {
+    color: #ccc;
+}
+
+/* Dynamic Typing Animation Styles */
+.typed-text {
+    color: inherit;
+    font-weight: normal;
+    min-height: 1.5em;
+    display: inline;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Hide any cursor elements that might be generated */
+.typed-cursor,
+.typed-cursor--blink {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* Hero section improvements */
+.hero-section h2 {
+    font-size: 2rem;
+    margin: 1rem 0;
+    min-height: 3rem;
+    display: block;
+    line-height: 1.2;
+}
+
+/* Fix for typed text positioning */
+.typed-text {
+    vertical-align: baseline;
+    line-height: inherit;
+}
+
+/* Ensure typed.js elements stay inline */
+.hero-section h2 .typed-text {
+    display: inline;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .hero-section h2 {
+        font-size: 1.5rem;
+        min-height: 2.5rem;
+    }
+
+    .typed-text {
+        font-size: 1.5rem;
+    }
+}
+
 .dark-mode .project-content p,
 .dark-mode .soft-skill-item p,
 .dark-mode .contact-item .text p {

@@ -173,3 +173,147 @@ class DailyHoroscope(models.Model):
         verbose_name_plural = "Daily Horoscopes"
         ordering = ['-date', 'zodiac_sign']
         unique_together = ['zodiac_sign', 'date']  # One horoscope per sign per day
+
+
+class PersonalInfo(models.Model):
+    """Personal information for the portfolio"""
+    name = models.CharField(max_length=100, help_text="Your full name")
+    title = models.CharField(max_length=200, help_text="Professional title (e.g., Full Stack Developer)")
+    bio = models.TextField(help_text="Short bio/introduction")
+    profile_image = models.ImageField(upload_to='profile/', help_text="Your profile photo")
+    resume_file = models.FileField(upload_to='resume/', blank=True, null=True, help_text="Your resume PDF")
+
+    # Contact Information
+    email = models.EmailField(help_text="Your email address")
+    phone = models.CharField(max_length=20, help_text="Your phone number")
+    location = models.CharField(max_length=200, help_text="Your location (e.g., Kohalpur-10 Banke)")
+
+    # Social Links
+    linkedin_url = models.URLField(blank=True, null=True, help_text="LinkedIn profile URL")
+    github_url = models.URLField(blank=True, null=True, help_text="GitHub profile URL")
+    twitter_url = models.URLField(blank=True, null=True, help_text="Twitter profile URL")
+    facebook_url = models.URLField(blank=True, null=True, help_text="Facebook profile URL")
+    instagram_url = models.URLField(blank=True, null=True, help_text="Instagram profile URL")
+
+    is_active = models.BooleanField(default=True, help_text="Use this personal info")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.title}"
+
+    class Meta:
+        verbose_name = "Personal Information"
+        verbose_name_plural = "Personal Information"
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        # Ensure only one active PersonalInfo instance exists
+        if self.is_active:
+            PersonalInfo.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
+        super().save(*args, **kwargs)
+
+
+class Skill(models.Model):
+    """Skills with categories"""
+    SKILL_TYPES = [
+        ('technical', 'Technical Skills'),
+        ('soft', 'Soft Skills'),
+        ('language', 'Languages'),
+        ('tool', 'Tools & Technologies'),
+    ]
+
+    name = models.CharField(max_length=100, help_text="Skill name")
+    skill_type = models.CharField(max_length=20, choices=SKILL_TYPES, help_text="Type of skill")
+    proficiency = models.PositiveIntegerField(default=80, help_text="Proficiency percentage (0-100)")
+    icon = models.CharField(max_length=50, blank=True, help_text="FontAwesome icon class (e.g., fab fa-python)")
+    description = models.TextField(blank=True, help_text="Brief description of your experience with this skill")
+    order = models.PositiveIntegerField(default=0, help_text="Order of display")
+    is_active = models.BooleanField(default=True, help_text="Show this skill")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.get_skill_type_display()})"
+
+    class Meta:
+        verbose_name = "Skill"
+        verbose_name_plural = "Skills"
+        ordering = ['skill_type', 'order', 'name']
+
+
+class Service(models.Model):
+    """Manual services for services page"""
+    icon = models.CharField(max_length=50, default="fas fa-cog", help_text="FontAwesome icon class (e.g., fas fa-code)")
+    service_name = models.CharField(max_length=200, default="Service Name", help_text="Service name")
+    service_description = models.TextField(default="Service description", help_text="Service description")
+    button_name = models.CharField(max_length=100, default="Learn More", help_text="Button text (e.g., 'Try Now', 'Learn More')")
+    button_link = models.URLField(default="#", help_text="Button link URL")
+    order = models.PositiveIntegerField(default=0, help_text="Order of display")
+    is_active = models.BooleanField(default=True, help_text="Show this service")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.service_name
+
+    class Meta:
+        verbose_name = "Service"
+        verbose_name_plural = "Services"
+        ordering = ['order', 'service_name']
+
+
+
+class SiteConfiguration(models.Model):
+    """Site-wide configuration"""
+    site_title = models.CharField(max_length=200, default="Portfolio", help_text="Site title for browser tab")
+    site_description = models.TextField(help_text="Site description for SEO")
+    logo = models.ImageField(upload_to='site/', blank=True, null=True, help_text="Site logo")
+    favicon = models.ImageField(upload_to='site/', blank=True, null=True, help_text="Site favicon")
+
+    # Hero Section
+    hero_title = models.CharField(max_length=200, help_text="Main hero title")
+    hero_subtitle = models.CharField(max_length=300, help_text="Hero subtitle")
+    hero_description = models.TextField(help_text="Hero description")
+
+    # Footer
+    footer_text = models.TextField(help_text="Footer copyright text")
+
+    # Colors (optional)
+    primary_color = models.CharField(max_length=7, default="#6c63ff", help_text="Primary color (hex)")
+    secondary_color = models.CharField(max_length=7, default="#ff6b9d", help_text="Secondary color (hex)")
+
+    is_active = models.BooleanField(default=True, help_text="Use this configuration")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Site Config - {self.site_title}"
+
+    class Meta:
+        verbose_name = "Site Configuration"
+        verbose_name_plural = "Site Configuration"
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        # Ensure only one active SiteConfiguration instance exists
+        if self.is_active:
+            SiteConfiguration.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
+        super().save(*args, **kwargs)
+
+
+class Expertise(models.Model):
+    """Dynamic expertise text for hero section typing effect"""
+    text = models.CharField(max_length=200, help_text="Expertise text (e.g., 'Full Stack Developer', 'Python Expert')")
+    order = models.PositiveIntegerField(default=0, help_text="Order of display in typing animation")
+    is_active = models.BooleanField(default=True, help_text="Include in typing animation")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.text
+
+    class Meta:
+        verbose_name = "Expertise"
+        verbose_name_plural = "Expertise"
+        ordering = ['order', 'text']
