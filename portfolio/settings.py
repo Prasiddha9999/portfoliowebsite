@@ -7,7 +7,7 @@ SECRET_KEY = 'REMOVED_SECRET_KEY'
 
 DEBUG = False
 
-ALLOWED_HOSTS = ['regmicode.com', 'www.regmicode.com', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['regmicode.com', 'www.regmicode.com', '127.0.0.1', 'localhost', '*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -95,17 +95,15 @@ STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Production Security Settings (relaxed for static file serving)
-SECURE_BROWSER_XSS_FILTER = True
-# SECURE_CONTENT_TYPE_NOSNIFF = True  # Temporarily disabled for static files
-X_FRAME_OPTIONS = 'SAMEORIGIN'  # Changed from DENY to SAMEORIGIN
-# SECURE_HSTS_SECONDS = 31536000  # Disabled until HTTPS is properly configured
-# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-# SECURE_HSTS_PRELOAD = True
+# Production Security Settings - Minimal for compatibility
+# Note: Add more security settings after confirming the site works
 
-# CSRF Settings (relaxed for now)
-# CSRF_COOKIE_SECURE = True  # Disabled until HTTPS is configured
-# SESSION_COOKIE_SECURE = True  # Disabled until HTTPS is configured
+# Basic security (safe for most hosting environments)
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 
-# Force HTTPS redirect (uncomment when SSL is configured)
+# HTTPS settings (enable after SSL certificate is installed)
 # SECURE_SSL_REDIRECT = True
+# CSRF_COOKIE_SECURE = True
+# SESSION_COOKIE_SECURE = True
+# SECURE_BROWSER_XSS_FILTER = True
+# SECURE_CONTENT_TYPE_NOSNIFF = True
