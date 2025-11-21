@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% if site_config %}{{ site_config.site_description }}{% else %}{{ name }} - Updates and Moments{% endif %}">
+    <meta name="keywords" content="portfolio, updates, {{ name }}, social feed">
+    <meta name="author" content="{{ name }}">
+    <title>{% if site_config %}{{ site_config.site_title }} - Updates{% else %}{{ name }} - Updates{% endif %}</title>
+    {% if site_config.favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ site_config.favicon.url }}">
+    {% endif %}
+    {% load static %}
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Theme Switcher -->
+    <div class="theme-switcher" id="theme-switcher">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'index' %}">
+                {% if site_config.logo %}
+                    <img src="{{ site_config.logo.url }}" alt="{{ name }}" class="navbar-logo">
+                {% else %}
+                    <img src="{% static 'img/logo.png' %}" alt="{{ name }}" class="navbar-logo">
+                {% endif %}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#skills">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#experience">Experience</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#education">Education</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#projects">Projects</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'updates' %}">Updates</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}#contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Updates Section -->
+    <section id="social-feed" class="section-padding" style="margin-top: 80px;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h1 class="section-title" data-aos="fade-up">My Updates</h1>
+                    <div class="section-divider"></div>
+                    <p class="lead" data-aos="fade-up" data-aos-delay="100">Latest updates and moments</p>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    {% if posts %}
+                        {% for post in posts %}
+                        <div class="post-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}" data-post-id="{{ post.id }}">
+                            <div class="post-header">
+                                <div class="post-author">
+                                    {% if personal_info.profile_image %}
+                                        <img src="{{ personal_info.profile_image.url }}" alt="{{ personal_info.name }}" class="author-avatar">
+                                    {% else %}
+                                        <div class="author-avatar-placeholder">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="author-info">
+                                        <h5 class="author-name">{{ personal_info.name|default:"Prasiddha Regmi" }}</h5>
+                                        <span class="post-time">
+                                            <i class="far fa-clock me-1"></i>
+                                            {{ post.created_at|date:"F d, Y" }} at {{ post.created_at|time:"g:i A" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if post.image %}
+                            <div class="post-image">
+                                <img src="{{ post.image.url }}" alt="Post image" class="img-fluid post-image-clickable" data-image-url="{{ post.image.url }}" style="cursor: pointer;">
+                            </div>
+                            {% endif %}
+                            
+                            <div class="post-content">
+                                <p>{{ post.content|linebreaks }}</p>
+                            </div>
+                            
+                            <div class="post-actions">
+                                <button class="btn-like" data-post-id="{{ post.id }}">
+                                    <i class="far fa-heart"></i>
+                                    <span class="like-count">{{ post.get_likes_count }}</span>
+                                </button>
+                                <button class="btn-comment-toggle" data-post-id="{{ post.id }}">
+                                    <i class="far fa-comment"></i>
+                                    <span class="comment-count">{{ post.get_comments_count }}</span>
+                                </button>
+                            </div>
+                            
+                            <div class="post-comments-section" id="comments-{{ post.id }}" style="display: none;">
+                                <div class="comments-list" id="comments-list-{{ post.id }}">
+                                    {% for comment in post.comments.all %}
+                                    {% if comment.is_approved %}
+                                    <div class="comment-item">
+                                        <div class="comment-author">
+                                            <strong>{{ comment.name }}</strong>
+                                            <span class="comment-time">{{ comment.created_at|date:"M d, Y g:i A" }}</span>
+                                        </div>
+                                        <div class="comment-text">{{ comment.comment }}</div>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                    {% if post.get_comments_count == 0 %}
+                                    <div class="text-center text-muted py-3">
+                                        <p class="mb-0">No comments yet. Be the first to comment!</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-center mt-3">
+                                    <button class="btn btn-sm btn-primary me-2" onclick="openCommentModalFromPost({{ post.id }})">
+                                        <i class="fas fa-comment me-1"></i> Add Comment
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('comments-{{ post.id }}').style.display='none';">
+                                        <i class="fas fa-times me-1"></i> Close
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No updates yet</h4>
+                            <p class="text-muted">Check back soon for updates!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Image Lightbox Modal -->
+    <div class="image-lightbox" id="imageLightbox" style="display: none;">
+        <div class="lightbox-overlay"></div>
+        <div class="lightbox-content">
+            <button class="lightbox-close" id="lightboxClose">
+                <i class="fas fa-times"></i>
+            </button>
+            <img src="" alt="Full size image" id="lightboxImage" class="lightbox-img">
+        </div>
+    </div>
+
+    <!-- Like Modal Overlay -->
+    <div class="action-modal" id="likeModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="likeModalClose">
+                <i class="fas fa-times"></i>
+            </button>
+            <h4><i class="fas fa-heart me-2"></i>Like this Post</h4>
+            <form id="likeForm">
+                <div class="mb-3">
+                    <label for="likeName" class="form-label">Your Name</label>
+                    <input type="text" class="form-control" id="likeName" name="name" placeholder="Enter your name" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="likeModalCancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-heart me-1"></i> Like
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comment Modal Overlay -->
+    <div class="action-modal" id="commentModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="commentModalClose">
+                <i class="fas fa-times"></i>
+            </button>
+            <h4><i class="fas fa-comment me-2"></i>Add a Comment</h4>
+            <form id="commentModalForm">
+                <div class="mb-3">
+                    <label for="commentName" class="form-label">Your Name</label>
+                    <input type="text" class="form-control" id="commentName" name="name" placeholder="Enter your name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="commentText" class="form-label">Your Comment</label>
+                    <textarea class="form-control" id="commentText" name="comment" rows="4" placeholder="Write your comment..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="commentModalCancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-1"></i> Post Comment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p class="mb-0">&copy; {% now "Y" %} {{ personal_info.name|default:"Prasiddha Regmi" }}. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 400,
+            once: true,
+            mirror: false,
+            offset: 50
+        });
+    </script>
+</body>
+</html>
+

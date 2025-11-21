@@ -1,7 +1,8 @@
 from django.contrib import admin
 from .models import (
     Contact, Education, Experience, Project, About, DailyHoroscope,
-    PersonalInfo, Skill, Service, SiteConfiguration, Expertise
+    PersonalInfo, Skill, Service, SiteConfiguration, Expertise, ChatConfiguration, Interest,
+    Post, PostComment, PostLike
 )
 
 @admin.register(Contact)
@@ -325,3 +326,143 @@ class SiteConfigurationAdmin(admin.ModelAdmin):
         if SiteConfiguration.objects.count() <= 1:
             return False
         return super().has_delete_permission(request, obj)
+
+
+@admin.register(ChatConfiguration)
+class ChatConfigurationAdmin(admin.ModelAdmin):
+    list_display = ('header_text', 'is_visible', 'is_active', 'updated_at')
+    list_filter = ('is_visible', 'is_active', 'created_at')
+    search_fields = ('header_text', 'description', 'first_message')
+    list_editable = ('is_visible', 'is_active')
+    readonly_fields = ('created_at', 'updated_at')
+
+    fieldsets = (
+        ('Chat Display', {
+            'fields': ('header_text', 'description', 'agent_photo', 'is_visible', 'is_active'),
+            'description': 'Configure how the chat widget appears on the website'
+        }),
+        ('Chat Content', {
+            'fields': ('first_message',),
+            'description': 'The initial greeting message shown when users open the chat'
+        }),
+        ('Styling', {
+            'fields': ('primary_color',),
+            'description': 'Customize the chat widget colors'
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def has_delete_permission(self, request, obj=None):
+        """Prevent deletion if it's the only ChatConfiguration instance"""
+        if ChatConfiguration.objects.count() <= 1:
+            return False
+        return super().has_delete_permission(request, obj)
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = ('id', 'content_preview', 'has_image', 'likes_count', 'comments_count', 'is_active', 'created_at')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('content',)
+    list_editable = ('is_active',)
+    readonly_fields = ('created_at', 'updated_at', 'likes_count', 'comments_count')
+    ordering = ('-created_at',)
+
+    fieldsets = (
+        ('Post Content', {
+            'fields': ('image', 'content', 'is_active'),
+            'description': 'Create a post with image and/or text content'
+        }),
+        ('Statistics', {
+            'fields': ('likes_count', 'comments_count'),
+            'classes': ('collapse',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def content_preview(self, obj):
+        return obj.content[:50] + "..." if len(obj.content) > 50 else obj.content
+    content_preview.short_description = 'Content'
+
+    def has_image(self, obj):
+        return bool(obj.image)
+    has_image.boolean = True
+    has_image.short_description = 'Has Image'
+
+    def likes_count(self, obj):
+        return obj.get_likes_count()
+    likes_count.short_description = 'Likes'
+
+    def comments_count(self, obj):
+        return obj.get_comments_count()
+    comments_count.short_description = 'Comments'
+
+
+@admin.register(PostComment)
+class PostCommentAdmin(admin.ModelAdmin):
+    list_display = ('name', 'post_preview', 'comment_preview', 'is_approved', 'created_at')
+    list_filter = ('is_approved', 'created_at')
+    search_fields = ('name', 'email', 'comment', 'post__content')
+    list_editable = ('is_approved',)
+    readonly_fields = ('created_at',)
+    ordering = ('-created_at',)
+
+    fieldsets = (
+        ('Comment Details', {
+            'fields': ('post', 'name', 'email', 'comment', 'is_approved')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at',),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def post_preview(self, obj):
+        preview = obj.post.content[:30] + "..." if len(obj.post.content) > 30 else obj.post.content
+        return preview
+    post_preview.short_description = 'Post'
+
+    def comment_preview(self, obj):
+        return obj.comment[:50] + "..." if len(obj.comment) > 50 else obj.comment
+    comment_preview.short_description = 'Comment'
+
+
+@admin.register(PostLike)
+class PostLikeAdmin(admin.ModelAdmin):
+    list_display = ('post_preview', 'name', 'ip_address', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('post__content', 'ip_address', 'name')
+    readonly_fields = ('created_at',)
+    ordering = ('-created_at',)
+
+    def post_preview(self, obj):
+        preview = obj.post.content[:30] + "..." if len(obj.post.content) > 30 else obj.post.content
+        return preview
+    post_preview.short_description = 'Post'
+
+
+@admin.register(Interest)
+class InterestAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'icon', 'order', 'is_active', 'created_at')
+    list_filter = ('category', 'is_active', 'created_at')
+    search_fields = ('title', 'description')
+    list_editable = ('order', 'is_active')
+    readonly_fields = ('created_at', 'updated_at')
+    ordering = ('category', 'order', 'title')
+
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('title', 'category', 'description', 'icon', 'order', 'is_active'),
+            'description': 'Add your interests and hobbies (e.g., Traveling, KFC, Chicken Burger, etc.)'
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )

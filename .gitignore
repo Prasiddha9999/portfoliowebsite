@@ -151,3 +151,7 @@ Thumbs.db
 static/img/debug.log
 static/img/projects/
 media/
+staticfiles/
+tmp/
+*.stackdump
+stderr.log

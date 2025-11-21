@@ -317,3 +317,145 @@ class Expertise(models.Model):
         verbose_name = "Expertise"
         verbose_name_plural = "Expertise"
         ordering = ['order', 'text']
+
+
+class ChatConfiguration(models.Model):
+    """Configuration for the chat app widget"""
+    header_text = models.CharField(max_length=200, default="Prasiddha's Agent", help_text="Chat header text")
+    description = models.CharField(max_length=200, default="Ask me anything about the portfolio", help_text="Chat description/subtitle")
+    first_message = models.TextField(
+        default="Hello there! I'm Prasiddha's agent, ready to help you with any questions you have about my portfolio. How can I help you?",
+        help_text="Initial greeting message from the agent"
+    )
+    agent_photo = models.ImageField(
+        upload_to='chat/',
+        blank=True,
+        null=True,
+        help_text="Agent's profile photo (if not set, will use PersonalInfo profile image)"
+    )
+    primary_color = models.CharField(
+        max_length=7,
+        default="#6c63ff",
+        help_text="Primary color for chat widget (hex code, e.g., #6c63ff)"
+    )
+    is_visible = models.BooleanField(
+        default=True,
+        help_text="Show/hide the chat widget on the website"
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Use this configuration"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Chat Config - {self.header_text}"
+
+    class Meta:
+        verbose_name = "Chat Configuration"
+        verbose_name_plural = "Chat Configuration"
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        # Ensure only one active ChatConfiguration instance exists
+        if self.is_active:
+            ChatConfiguration.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
+        super().save(*args, **kwargs)
+
+
+class Interest(models.Model):
+    """Personal interests and hobbies"""
+    INTEREST_CATEGORIES = [
+        ('travel', 'Travel'),
+        ('food', 'Food'),
+        ('sports', 'Sports'),
+        ('music', 'Music'),
+        ('reading', 'Reading'),
+        ('gaming', 'Gaming'),
+        ('technology', 'Technology'),
+        ('other', 'Other'),
+    ]
+    
+    title = models.CharField(max_length=200, help_text="Interest title (e.g., 'Traveling', 'KFC', 'Chicken Burger')")
+    category = models.CharField(max_length=50, choices=INTEREST_CATEGORIES, default='other', help_text="Category of interest")
+    description = models.TextField(blank=True, null=True, help_text="Optional description about this interest")
+    icon = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="Font Awesome icon class (e.g., 'fas fa-plane', 'fas fa-utensils')"
+    )
+    order = models.PositiveIntegerField(default=0, help_text="Order of display (lower numbers appear first)")
+    is_active = models.BooleanField(default=True, help_text="Show this interest on the website")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.title} ({self.get_category_display()})"
+
+    class Meta:
+        verbose_name = "Interest"
+        verbose_name_plural = "Interests"
+        ordering = ['category', 'order', 'title']
+
+
+class Post(models.Model):
+    """Social media posts/updates"""
+    image = models.ImageField(upload_to='posts/', blank=True, null=True, help_text="Post image (optional)")
+    content = models.TextField(help_text="Post content/status")
+    is_active = models.BooleanField(default=True, help_text="Show this post on the website")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        preview = self.content[:50] + "..." if len(self.content) > 50 else self.content
+        return f"Post - {preview}"
+
+    def get_likes_count(self):
+        """Get total likes for this post"""
+        return self.likes.count()
+
+    def get_comments_count(self):
+        """Get total comments for this post"""
+        return self.comments.filter(is_approved=True).count()
+
+    class Meta:
+        verbose_name = "Post"
+        verbose_name_plural = "Posts"
+        ordering = ['-created_at']
+
+
+class PostComment(models.Model):
+    """Comments on posts"""
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments')
+    name = models.CharField(max_length=100, help_text="Commenter's name")
+    email = models.EmailField(help_text="Commenter's email (not displayed)")
+    comment = models.TextField(help_text="Comment text")
+    is_approved = models.BooleanField(default=True, help_text="Approve this comment")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Comment by {self.name} on {self.post}"
+
+    class Meta:
+        verbose_name = "Post Comment"
+        verbose_name_plural = "Post Comments"
+        ordering = ['-created_at']
+
+
+class PostLike(models.Model):
+    """Likes on posts (tracked by IP address and name)"""
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='likes')
+    name = models.CharField(max_length=100, default='Anonymous', help_text="Name of the user who liked")
+    ip_address = models.GenericIPAddressField(help_text="IP address of the user who liked")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Like on {self.post} from {self.ip_address}"
+
+    class Meta:
+        verbose_name = "Post Like"
+        verbose_name_plural = "Post Likes"
+        unique_together = ['post', 'ip_address']  # One like per IP per post
+        ordering = ['-created_at']

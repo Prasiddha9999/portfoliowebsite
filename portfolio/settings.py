@@ -5,7 +5,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'REMOVED_SECRET_KEY'
 
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['regmicode.com', 'www.regmicode.com', '127.0.0.1', 'localhost', '*']
 
@@ -29,7 +29,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'portfolio.urls'
+ROOT_URLCONF = 'Portfolio.urls'
 
 TEMPLATES = [
     {
@@ -47,7 +47,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'portfolio.wsgi.application'
+WSGI_APPLICATION = 'Portfolio.wsgi.application'
 
 # SQLite DB
 DATABASES = {
@@ -107,3 +107,11 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 # SESSION_COOKIE_SECURE = True
 # SECURE_BROWSER_XSS_FILTER = True
 # SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Google API Key for Chat Agent
+# Get your API key from: https://makersuite.google.com/app/apikey
+# Option 1: Set as environment variable (recommended for production)
+# Option 2: Set directly here (less secure, but works)
+GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY', '') or os.environ.get('GEMINI_API_KEY', '')
+# If not set as environment variable, you can set it directly below:
+# GOOGLE_API_KEY = 'your-api-key-here'

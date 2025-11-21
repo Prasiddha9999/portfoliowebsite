@@ -200,17 +200,21 @@
             <div class="service-modal-body">
                 <div class="weather-app">
                     <div class="weather-search mb-4">
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="cityInput" placeholder="Enter city name...">
-                            <button class="btn btn-primary" onclick="getWeather()">
-                                <i class="fas fa-search"></i>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light">
+                                <i class="fas fa-map-marker-alt text-primary"></i>
+                            </span>
+                            <input type="text" class="form-control" id="cityInput" placeholder="Enter city name (e.g., Kathmandu, London, New York)..." autocomplete="off">
+                            <button class="btn btn-primary" onclick="getWeather()" id="weatherSearchBtn">
+                                <i class="fas fa-search me-2"></i>Search
                             </button>
                         </div>
                     </div>
                     <div class="weather-display" id="weatherDisplay">
-                        <div class="text-center text-muted">
-                            <i class="fas fa-cloud-sun fa-3x mb-3"></i>
-                            <p>Enter a city name to get weather information</p>
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-cloud-sun fa-4x mb-3" style="opacity: 0.3;"></i>
+                            <h5 class="mb-2">Welcome to Weather Forecast</h5>
+                            <p class="mb-0">Enter a city name above to get current weather information</p>
                         </div>
                     </div>
                 </div>

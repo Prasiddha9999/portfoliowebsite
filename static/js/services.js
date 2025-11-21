@@ -325,7 +325,7 @@ function closeWeatherApp() {
     document.body.style.overflow = 'auto';
 }
 
-function getWeather() {
+async function getWeather() {
     const city = document.getElementById('cityInput').value.trim();
     const weatherDisplay = document.getElementById('weatherDisplay');
     
@@ -340,52 +340,123 @@ function getWeather() {
             <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Loading...</span>
             </div>
-            <p class="mt-2">Getting weather data...</p>
+            <p class="mt-2">Getting weather data for ${city}...</p>
         </div>
     `;
     
-    // Placeholder for weather API integration
-    setTimeout(() => {
+    try {
+        // Call our Django backend API for weather data
+        const response = await fetch(`/api/weather/?city=${encodeURIComponent(city)}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch weather data');
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.error || 'Failed to fetch weather');
+        }
+
+        // Get weather icon class
+        let iconClass = 'fa-sun';
+        let iconColor = 'text-warning';
+        
+        if (data.icon) {
+            if (typeof data.icon === 'string' && data.icon.startsWith('fa-')) {
+                iconClass = data.icon;
+            } else if (data.icon.includes('d')) {
+                // Day icons from OpenWeatherMap
+                const iconMap = {
+                    '01d': 'fa-sun',
+                    '02d': 'fa-cloud-sun',
+                    '03d': 'fa-cloud',
+                    '04d': 'fa-cloud',
+                    '09d': 'fa-cloud-rain',
+                    '10d': 'fa-cloud-sun-rain',
+                    '11d': 'fa-bolt',
+                    '13d': 'fa-snowflake',
+                    '50d': 'fa-smog'
+                };
+                iconClass = iconMap[data.icon] || 'fa-sun';
+            } else {
+                // Night icons
+                const iconMap = {
+                    '01n': 'fa-moon',
+                    '02n': 'fa-cloud-moon',
+                    '03n': 'fa-cloud',
+                    '04n': 'fa-cloud',
+                    '09n': 'fa-cloud-rain',
+                    '10n': 'fa-cloud-moon-rain',
+                    '11n': 'fa-bolt',
+                    '13n': 'fa-snowflake',
+                    '50n': 'fa-smog'
+                };
+                iconClass = iconMap[data.icon] || 'fa-moon';
+                iconColor = 'text-info';
+            }
+        }
+
+        // Display weather with real API data - Enhanced UI
         weatherDisplay.innerHTML = `
             <div class="weather-card">
                 <div class="weather-header">
-                    <h4>${city}</h4>
-                    <p class="text-muted">${new Date().toLocaleDateString()}</p>
+                    <h4><i class="fas fa-map-marker-alt me-2"></i>${data.city}${data.country ? ', ' + data.country : ''}</h4>
+                    <p><i class="fas fa-calendar-alt me-2"></i>${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 </div>
                 <div class="weather-main">
                     <div class="weather-icon">
-                        <i class="fas fa-sun fa-3x text-warning"></i>
+                        <i class="fas ${iconClass} ${iconColor}"></i>
                     </div>
                     <div class="weather-temp">
-                        <h2>25°C</h2>
-                        <p>Sunny</p>
+                        <h2>${data.temperature}°C</h2>
+                        <p><i class="fas fa-cloud me-2"></i>${data.description || 'N/A'}</p>
+                        <small><i class="fas fa-thermometer-half me-1"></i>Feels like ${data.feels_like}°C</small>
                     </div>
                 </div>
                 <div class="weather-details">
                     <div class="row text-center">
                         <div class="col-4">
                             <i class="fas fa-eye text-info"></i>
-                            <p class="mb-0">Visibility</p>
-                            <small>10 km</small>
+                            <p class="mb-0"><small>Visibility</small></p>
+                            <strong>${data.visibility !== 'N/A' ? data.visibility + ' km' : 'N/A'}</strong>
                         </div>
                         <div class="col-4">
                             <i class="fas fa-tint text-primary"></i>
-                            <p class="mb-0">Humidity</p>
-                            <small>65%</small>
+                            <p class="mb-0"><small>Humidity</small></p>
+                            <strong>${data.humidity}%</strong>
                         </div>
                         <div class="col-4">
                             <i class="fas fa-wind text-secondary"></i>
-                            <p class="mb-0">Wind</p>
-                            <small>12 km/h</small>
+                            <p class="mb-0"><small>Wind</small></p>
+                            <strong>${data.wind_speed} km/h</strong>
+                            ${data.wind_direction && data.wind_direction !== 'N/A' ? `<small><i class="fas fa-compass me-1"></i>${data.wind_direction}</small>` : ''}
                         </div>
+                        ${data.pressure ? `
+                        <div class="col-4">
+                            <i class="fas fa-compress-arrows-alt text-success"></i>
+                            <p class="mb-0"><small>Pressure</small></p>
+                            <strong>${data.pressure} hPa</strong>
+                        </div>
+                        ` : ''}
                     </div>
-                </div>
-                <div class="text-center mt-3">
-                    <small class="text-muted">Weather API integration coming soon!</small>
                 </div>
             </div>
         `;
-    }, 1500);
+    } catch (error) {
+        console.error('Error fetching weather:', error);
+        weatherDisplay.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Error:</strong> ${error.message || 'Failed to fetch weather data. Please try again.'}
+            </div>
+        `;
+    }
 }
 
 // Horoscope Functions
