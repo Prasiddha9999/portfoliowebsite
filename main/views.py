@@ -159,6 +159,7 @@ def updates(request):
     # Get all dynamic data
     personal_info = PersonalInfo.objects.filter(is_active=True).first()
     site_config = SiteConfiguration.objects.filter(is_active=True).first()
+    chat_config = ChatConfiguration.objects.filter(is_active=True).first()
     
     # Get posts for social feed
     posts = Post.objects.filter(is_active=True).order_by('-created_at')
@@ -166,6 +167,7 @@ def updates(request):
     context = {
         'personal_info': personal_info,
         'site_config': site_config,
+        'chat_config': chat_config,
         'posts': posts,
         'name': personal_info.name if personal_info else 'Your Name',
     }
@@ -973,13 +975,18 @@ def chat_api(request):
             if api_key:
                 genai.configure(api_key=api_key)
                 
-                # Get model name from agent.py
-                model_name = root_agent.model if hasattr(root_agent, 'model') else 'gemini-2.5-flash-exp'
+                # Get model name from ChatConfiguration (database) or fallback to agent.py
+                chat_config = ChatConfiguration.objects.filter(is_active=True).first()
+                if chat_config and chat_config.ai_model:
+                    model_name = chat_config.ai_model
+                else:
+                    # Fallback to agent.py model
+                    model_name = root_agent.model if hasattr(root_agent, 'model') else 'gemini-2.5-flash-exp'
                 
                 # Get full prompt from agent.py (includes instruction + user message + portfolio data)
                 prompt = get_agent_prompt(user_message)
                 
-                # Use the model from agent.py
+                # Use the model from database or fallback
                 model = genai.GenerativeModel(model_name)
                 response = model.generate_content(prompt)
                 agent_response = response.text.strip() if hasattr(response, 'text') else str(response)
@@ -1314,3 +1321,5 @@ def manifest_json(request):
         error_msg = f"Error loading manifest: {str(e)}"
         print(f"Manifest load error: {error_msg}")
         raise Http404(error_msg)
+
+

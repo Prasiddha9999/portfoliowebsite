@@ -243,20 +243,51 @@ class PersonalInfoAdmin(admin.ModelAdmin):
 
 @admin.register(Skill)
 class SkillAdmin(admin.ModelAdmin):
-    list_display = ('name', 'skill_type', 'proficiency', 'order', 'is_active')
+    list_display = ('name', 'skill_type', 'order', 'is_active', 'has_image')
     list_filter = ('skill_type', 'is_active', 'created_at')
     search_fields = ('name', 'description')
-    list_editable = ('proficiency', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
     ordering = ('skill_type', 'order', 'name')
+    readonly_fields = ('created_at', 'updated_at', 'image_preview')
 
     fieldsets = (
         ('Basic Information', {
-            'fields': ('name', 'skill_type', 'proficiency', 'icon', 'order', 'is_active')
+            'fields': ('name', 'skill_type', 'order', 'is_active'),
+            'description': 'IMPORTANT: Add each skill separately! For example, add "AI", "Data Science", "ML", "DL" as separate entries, not "AI, Data Science, ML, DL" in one entry. Same for "C", "Java", "C#" - add each as a separate skill.'
+        }),
+        ('Image (Priority: URL first, then uploaded image)', {
+            'fields': ('image_url', 'image', 'image_preview'),
+            'description': 'Add image URL from internet (e.g., https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/python.svg). If URL fails, upload an image file. For languages, country flags will be used automatically.'
+        }),
+        ('Legacy Fields (Deprecated)', {
+            'fields': ('proficiency', 'icon'),
+            'classes': ('collapse',),
+            'description': 'These fields are deprecated and not displayed on the website anymore.'
         }),
         ('Description', {
             'fields': ('description',)
         }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
     )
+
+    def has_image(self, obj):
+        return bool(obj.image_url or obj.image)
+    has_image.boolean = True
+    has_image.short_description = 'Has Image'
+
+    def image_preview(self, obj):
+        if obj.image:
+            return f'<img src="{obj.image.url}" style="max-width: 100px; max-height: 100px;" />'
+        elif obj.image_url:
+            return f'<img src="{obj.image_url}" style="max-width: 100px; max-height: 100px;" onerror="this.style.display=\'none\'" />'
+        else:
+            default_url = obj.get_default_image()
+            return f'<p>No image set. Default will be used: <img src="{default_url}" style="max-width: 50px; max-height: 50px; vertical-align: middle;" onerror="this.style.display=\'none\'" /></p>'
+    image_preview.allow_tags = True
+    image_preview.short_description = 'Image Preview'
 
 
 @admin.register(Service)
@@ -305,6 +336,10 @@ class SiteConfigurationAdmin(admin.ModelAdmin):
         ('Site Information', {
             'fields': ('site_title', 'site_description', 'logo', 'favicon', 'is_active')
         }),
+        ('Navbar Button Image', {
+            'fields': ('navbar_button_image_url', 'navbar_button_image'),
+            'description': 'Add image URL from internet (e.g., https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/menu.svg) or upload an image. URL takes precedence. Image will automatically adapt to light/dark mode.'
+        }),
         ('Hero Section', {
             'fields': ('hero_title', 'hero_subtitle', 'hero_description')
         }),
@@ -330,16 +365,20 @@ class SiteConfigurationAdmin(admin.ModelAdmin):
 
 @admin.register(ChatConfiguration)
 class ChatConfigurationAdmin(admin.ModelAdmin):
-    list_display = ('header_text', 'is_visible', 'is_active', 'updated_at')
+    list_display = ('header_text', 'ai_model', 'is_visible', 'is_active', 'updated_at')
     list_filter = ('is_visible', 'is_active', 'created_at')
     search_fields = ('header_text', 'description', 'first_message')
-    list_editable = ('is_visible', 'is_active')
+    list_editable = ('is_visible', 'is_active', 'ai_model')
     readonly_fields = ('created_at', 'updated_at')
 
     fieldsets = (
         ('Chat Display', {
             'fields': ('header_text', 'description', 'agent_photo', 'is_visible', 'is_active'),
             'description': 'Configure how the chat widget appears on the website'
+        }),
+        ('AI Configuration', {
+            'fields': ('ai_model',),
+            'description': 'Enter the AI model name to use for chat responses. You can type any Gemini model name (e.g., gemini-2.5-flash, gemini-1.5-pro) or any custom model name. Examples: gemini-2.5-flash, gemini-2.5-flash-exp, gemini-1.5-flash, gemini-1.5-pro, gemini-1.5-flash-8b, gemini-pro'
         }),
         ('Chat Content', {
             'fields': ('first_message',),

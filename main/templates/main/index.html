@@ -2,7 +2,7 @@
 <html lang="en" id="html-root">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="description" content="{% if site_config %}{{ site_config.site_description }}{% else %}{{ name }} - {{ title }} - Portfolio Website{% endif %}">
     <meta name="keywords" content="portfolio, web developer, {{ name }}, developer">
     <meta name="author" content="{{ name }}">
@@ -74,18 +74,18 @@
     </div>
     {% endif %}
 
-    <!-- Theme Switcher -->
-    <div class="theme-switcher" id="theme-switcher">
-        <i class="fas fa-moon"></i>
-    </div>
 
 
 
 
 
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <img src="{% if site_config %}{{ site_config.get_navbar_button_image }}{% else %}https://raw.githubusercontent.com/feathericons/feather/master/icons/menu.svg{% endif %}" alt="Menu" class="navbar-toggler-icon-img">
+            </button>
+            <!-- Logo on the left -->
             <a class="navbar-brand" href="/" onclick="window.location.reload();">
                 {% if site_config.logo %}
                     <img src="{{ site_config.logo.url }}" alt="{{ name }}" class="navbar-logo">
@@ -93,36 +93,49 @@
                     <img src="{% static 'img/logo.png' %}" alt="{{ name }}" class="navbar-logo">
                 {% endif %}
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#home">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#about">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#skills">Skills</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#experience">Experience</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#education">Education</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#projects">Projects</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'updates' %}">Updates</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#contact">Contact</a>
-                    </li>
-                </ul>
+            <!-- Nav links centered -->
+            <div class="navbar-center-content">
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#home">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#skills">Skills</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#experience">Experience</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#education">Education</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#projects">Projects</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'updates' %}">Updates</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">Contact</a>
+                        </li>
+                        <!-- Theme Switcher inside navbar (visible on mobile when expanded) -->
+                        <li class="nav-item d-lg-none">
+                            <div class="theme-switcher-nav" id="theme-switcher-mobile">
+                                <i class="fas fa-moon"></i>
+                                <span>Dark Mode</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Theme Switcher for desktop (always visible on right) -->
+            <div class="navbar-actions d-none d-lg-flex">
+                <div class="theme-switcher" id="theme-switcher">
+                    <i class="fas fa-moon"></i>
+                </div>
             </div>
         </div>
     </nav>
@@ -153,11 +166,13 @@
                     </div>
                 </div>
                 <div class="col-md-6 text-center" data-aos="fade-left" data-aos-duration="1000">
-                    {% if personal_info.profile_image %}
-                        <img src="{{ personal_info.profile_image.url }}" alt="{{ name }}" class="img-fluid hero-img">
-                    {% else %}
-                        <img src="{% static 'img/profile.png' %}" alt="{{ name }}" class="img-fluid hero-img">
-                    {% endif %}
+                    <div class="hero-img-wrapper">
+                        {% if personal_info.profile_image %}
+                            <img src="{{ personal_info.profile_image.url }}" alt="{{ name }}" class="img-fluid hero-img">
+                        {% else %}
+                            <img src="{% static 'img/profile.png' %}" alt="{{ name }}" class="img-fluid hero-img">
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -262,67 +277,70 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6" data-aos="fade-right">
-                    <div class="skills-container">
-                        <h3 class="mb-4">Technical Skills</h3>
+                <!-- Skills Section -->
+                <div class="col-12 mb-5" data-aos="fade-up">
+                    <h2 class="section-subtitle skills-title mb-4">Skills</h2>
+                    <div class="row skill-grid">
                         {% for skill in technical_skills %}
-                        <div class="skill-item">
-                            <div class="skill-info">
-                                <h4>{{ skill.name }} <span>{{ skill.proficiency }}%</span></h4>
-                                <div class="progress">
-                                    <div class="progress-bar" role="progressbar" style="width: {{ skill.proficiency }}%;" aria-valuenow="{{ skill.proficiency }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="skill-item mb-4">
+                            <div class="skill-card colorful-skill">
+                                <div class="skill-image-wrapper">
+                                    <img src="{{ skill.get_image }}" alt="{{ skill.name }}" class="skill-image" onerror="this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/code.svg'">
                                 </div>
-                            </div>
-                        </div>
-                        {% empty %}
-                        <p>No technical skills added yet.</p>
-                        {% endfor %}
-                    </div>
-                </div>
-                <div class="col-md-6" data-aos="fade-left">
-                    <h3 class="mb-4">Soft Skills</h3>
-                    <div class="row">
-                        {% for skill in soft_skills %}
-                        <div class="col-6 mb-4">
-                            <div class="soft-skill-item">
-                                <i class="{{ skill.icon }}"></i>
-                                <h4>{{ skill.name }}</h4>
+                                <h6 class="skill-name">{{ skill.name }}</h6>
                             </div>
                         </div>
                         {% empty %}
                         <div class="col-12">
-                            <p>No soft skills added yet.</p>
+                            <p class="text-center">No skills added yet.</p>
                         </div>
                         {% endfor %}
-
-                        {% if languages %}
-                        <div class="col-6 mb-4">
-                            <div class="soft-skill-item">
-                                <i class="fas fa-globe"></i>
-                                <h4>Languages</h4>
-                                <p>
-                                    {% for lang in languages %}
-                                        {{ lang.name }}{% if not forloop.last %}, {% endif %}
-                                    {% endfor %}
-                                </p>
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        {% if tools %}
-                        <div class="col-6 mb-4">
-                            <div class="soft-skill-item">
-                                <i class="fas fa-tools"></i>
-                                <h4>Tools</h4>
-                                <p>
-                                    {% for tool in tools %}
-                                        {{ tool.name }}{% if not forloop.last %}, {% endif %}
-                                    {% endfor %}
-                                </p>
-                            </div>
-                        </div>
-                        {% endif %}
                     </div>
+                </div>
+
+                <!-- Tools Section -->
+                {% if tools %}
+                <div class="col-12 mb-5" data-aos="fade-up">
+                    <h2 class="section-subtitle tools-title mb-4">Tools</h2>
+                    <div class="row skill-grid">
+                        {% for tool in tools %}
+                        <div class="skill-item mb-4">
+                            <div class="skill-card colorful-tool">
+                                <div class="skill-image-wrapper">
+                                    <img src="{{ tool.get_image }}" alt="{{ tool.name }}" class="skill-image" onerror="this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/tools.svg'">
+                                </div>
+                                <h6 class="skill-name">{{ tool.name }}</h6>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Languages Section -->
+                {% if languages %}
+                <div class="col-12 mb-5" data-aos="fade-up">
+                    <h2 class="section-subtitle languages-title mb-4">Languages</h2>
+                    <div class="row skill-grid">
+                        {% for lang in languages %}
+                        <div class="skill-item mb-4">
+                            <div class="skill-card colorful-language">
+                                <div class="skill-image-wrapper">
+                                    <img src="{{ lang.get_language_flag }}" alt="{{ lang.name }}" class="skill-image language-flag" onerror="this.src='{{ lang.get_image }}'">
+                                </div>
+                                <h6 class="skill-name">{{ lang.name }}</h6>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Soft Skills Note -->
+                <div class="col-12 mt-4" data-aos="fade-up">
+                    <p class="soft-skills-note">
+                        <small>Strong skills in <strong>communication</strong>, <strong>problem-solving</strong>, <strong>leadership</strong>, <strong>team collaboration</strong>, and <strong>time management</strong>.</small>
+                    </p>
                 </div>
             </div>
         </div>

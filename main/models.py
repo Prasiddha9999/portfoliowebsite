@@ -225,13 +225,146 @@ class Skill(models.Model):
 
     name = models.CharField(max_length=100, help_text="Skill name")
     skill_type = models.CharField(max_length=20, choices=SKILL_TYPES, help_text="Type of skill")
-    proficiency = models.PositiveIntegerField(default=80, help_text="Proficiency percentage (0-100)")
-    icon = models.CharField(max_length=50, blank=True, help_text="FontAwesome icon class (e.g., fab fa-python)")
+    proficiency = models.PositiveIntegerField(default=80, help_text="Proficiency percentage (0-100) - DEPRECATED: Not displayed anymore")
+    icon = models.CharField(max_length=50, blank=True, help_text="FontAwesome icon class (e.g., fab fa-python) - DEPRECATED: Use image instead")
+    image_url = models.URLField(max_length=500, blank=True, help_text="Image URL from internet (e.g., https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/python.svg)")
+    image = models.ImageField(upload_to='skills/', blank=True, null=True, help_text="Upload image if URL doesn't work")
     description = models.TextField(blank=True, help_text="Brief description of your experience with this skill")
     order = models.PositiveIntegerField(default=0, help_text="Order of display")
     is_active = models.BooleanField(default=True, help_text="Show this skill")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def get_image(self):
+        """Return image URL if available, otherwise uploaded image, otherwise default"""
+        if self.image_url:
+            return self.image_url
+        elif self.image:
+            return self.image.url
+        else:
+            # Return default image based on skill name
+            return self.get_default_image()
+    
+    def get_image_with_fallback(self):
+        """Get image with multiple fallback options"""
+        primary = self.get_image()
+        # If primary fails, try alternative sources
+        skill_name_lower = self.name.lower()
+        fallbacks = {
+            'java': [
+                'https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg',
+                'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg',
+                'https://www.vectorlogo.zone/logos/java/java-icon.svg',
+            ],
+            'n8n': [
+                'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/logos/n8n-14djj6nxy95fbv0dv1vg0ya.png/n8n-myok68cmangmv67irqchlo.png?_a=DATAg1AAZAA0',
+                'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/n8n/n8n-original.svg',
+                'https://raw.githubusercontent.com/n8n-io/n8n/master/packages/design-system/src/assets/images/n8n-logo.svg',
+            ],
+        }
+        if skill_name_lower in fallbacks:
+            return primary  # Return primary, template will handle fallback with onerror
+        return primary
+    
+    def get_language_flag(self):
+        """Get country flag for languages"""
+        if self.skill_type != 'language':
+            return self.get_image()
+        
+        lang_name_lower = self.name.lower()
+        flag_map = {
+            'english': 'https://flagcdn.com/w40/gb.png',
+            'nepali': 'https://flagcdn.com/w40/np.png',
+            'nepal': 'https://flagcdn.com/w40/np.png',
+            'hindi': 'https://flagcdn.com/w40/in.png',
+            'india': 'https://flagcdn.com/w40/in.png',
+            'spanish': 'https://flagcdn.com/w40/es.png',
+            'french': 'https://flagcdn.com/w40/fr.png',
+            'german': 'https://flagcdn.com/w40/de.png',
+            'chinese': 'https://flagcdn.com/w40/cn.png',
+            'japanese': 'https://flagcdn.com/w40/jp.png',
+            'korean': 'https://flagcdn.com/w40/kr.png',
+            'portuguese': 'https://flagcdn.com/w40/pt.png',
+            'italian': 'https://flagcdn.com/w40/it.png',
+            'russian': 'https://flagcdn.com/w40/ru.png',
+            'arabic': 'https://flagcdn.com/w40/sa.png',
+        }
+        
+        # Try exact match
+        if lang_name_lower in flag_map:
+            return flag_map[lang_name_lower]
+        
+        # Try partial match
+        for key, url in flag_map.items():
+            if key in lang_name_lower or lang_name_lower in key:
+                return url
+        
+        # Default to regular image
+        return self.get_image()
+
+    def get_default_image(self):
+        """Get default image URL based on skill name"""
+        skill_name_lower = self.name.lower()
+        default_images = {
+            'python': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/python.svg',
+            'django': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/django.svg',
+            'javascript': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/javascript.svg',
+            'html': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/html5.svg',
+            'css': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/css3.svg',
+            'react': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/react.svg',
+            'vue': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/vuedotjs.svg',
+            'angular': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/angular.svg',
+            'node': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/nodedotjs.svg',
+            'node.js': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/nodedotjs.svg',
+            'express': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/express.svg',
+            'express.js': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/express.svg',
+            'java': 'https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg',
+            'n8n': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/logos/n8n-14djj6nxy95fbv0dv1vg0ya.png/n8n-myok68cmangmv67irqchlo.png?_a=DATAg1AAZAA0',
+            'postman': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/postman.svg',
+            'c': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/c.svg',
+            'c++': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/cplusplus.svg',
+            'c#': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/csharp.svg',
+            'sql': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/mysql.svg',
+            'postgresql': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/postgresql.svg',
+            'mongodb': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/mongodb.svg',
+            'git': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/git.svg',
+            'github': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/github.svg',
+            'docker': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/docker.svg',
+            'aws': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/amazonaws.svg',
+            'linux': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/linux.svg',
+            'bash': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/gnubash.svg',
+            'php': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/php.svg',
+            'ruby': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/ruby.svg',
+            'go': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/go.svg',
+            'rust': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/rust.svg',
+            'swift': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/swift.svg',
+            'kotlin': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/kotlin.svg',
+            'typescript': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/typescript.svg',
+            'redis': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/redis.svg',
+            'nginx': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/nginx.svg',
+            'apache': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/apache.svg',
+            'kubernetes': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/kubernetes.svg',
+            'jenkins': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/jenkins.svg',
+            'figma': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/figma.svg',
+            'adobe': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/adobe.svg',
+            'photoshop': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/adobephotoshop.svg',
+            'illustrator': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/adobeillustrator.svg',
+            'english': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/googletranslate.svg',
+            'nepali': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/googletranslate.svg',
+            'hindi': 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/googletranslate.svg',
+        }
+        
+        # Try exact match first
+        if skill_name_lower in default_images:
+            return default_images[skill_name_lower]
+        
+        # Try partial match
+        for key, url in default_images.items():
+            if key in skill_name_lower or skill_name_lower in key:
+                return url
+        
+        # Default fallback
+        return 'https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/code.svg'
 
     def __str__(self):
         return f"{self.name} ({self.get_skill_type_display()})"
@@ -270,6 +403,18 @@ class SiteConfiguration(models.Model):
     site_description = models.TextField(help_text="Site description for SEO")
     logo = models.ImageField(upload_to='site/', blank=True, null=True, help_text="Site logo")
     favicon = models.ImageField(upload_to='site/', blank=True, null=True, help_text="Site favicon")
+    navbar_button_image_url = models.URLField(
+        max_length=500, 
+        blank=True, 
+        default='https://raw.githubusercontent.com/feathericons/feather/master/icons/menu.svg',
+        help_text="Navbar button image URL (3-line hamburger menu). Default: Feather Icons menu icon. Will auto-invert in dark mode."
+    )
+    navbar_button_image = models.ImageField(
+        upload_to='site/', 
+        blank=True, 
+        null=True, 
+        help_text="Upload navbar button image if URL doesn't work"
+    )
 
     # Hero Section
     hero_title = models.CharField(max_length=200, help_text="Main hero title")
@@ -286,6 +431,15 @@ class SiteConfiguration(models.Model):
     is_active = models.BooleanField(default=True, help_text="Use this configuration")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def get_navbar_button_image(self):
+        """Return navbar button image URL if available, otherwise uploaded image, otherwise default"""
+        if self.navbar_button_image_url:
+            return self.navbar_button_image_url
+        elif self.navbar_button_image:
+            return self.navbar_button_image.url
+        else:
+            return 'https://raw.githubusercontent.com/feathericons/feather/master/icons/menu.svg'
 
     def __str__(self):
         return f"Site Config - {self.site_title}"
@@ -326,6 +480,11 @@ class ChatConfiguration(models.Model):
     first_message = models.TextField(
         default="Hello there! I'm Prasiddha's agent, ready to help you with any questions you have about my portfolio. How can I help you?",
         help_text="Initial greeting message from the agent"
+    )
+    ai_model = models.CharField(
+        max_length=100,
+        default='gemini-2.5-flash',
+        help_text="AI model name to use for chat responses. You can use any Gemini model name (e.g., 'gemini-2.5-flash', 'gemini-1.5-pro', 'gemini-pro', etc.) or write a custom model name. Examples: gemini-2.5-flash, gemini-2.5-flash-exp, gemini-1.5-flash, gemini-1.5-pro, gemini-1.5-flash-8b, gemini-pro"
     )
     agent_photo = models.ImageField(
         upload_to='chat/',

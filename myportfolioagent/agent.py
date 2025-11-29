@@ -14,509 +14,451 @@ class Agent:
 # Prasiddha's Portfolio Data - All information stored here
 # This data is automatically updated from the database
 PORTFOLIO_DATA = {
-    "personal_info": {
-        "name": "Prasiddha Regmi",
-        "title": "Software Engineer | Data Science | Analytics",
-        "bio": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning.",
-        "email": "regmisailesh9999@gmail.com",
-        "phone": "+977-9863144095",
-        "location": "Dhapasi, Kathmandu",
-        "birth_date": "September 25, 2001",
-        "linkedin_url": "https://www.linkedin.com/in/prasiddha-regmi-693763211/",
-        "github_url": "https://github.com/Prasiddha9999"
-    },
-    "about": {
-        "title": "Who am I?",
-        "description": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning. Seeking opportunities to contribute to Cedar Gate’s mission through innovative full stack and data-driven solutions."
-    },
-    "skills": {
-        "technical": [
-            {
-                "name": "N8N",
-                "proficiency": 70
-            },
-            {
-                "name": "Python",
-                "proficiency": 90
-            },
-            {
-                "name": "Django Framework",
-                "proficiency": 90
-            },
-            {
-                "name": "AI, Data Science, ML, DL",
-                "proficiency": 75
-            },
-            {
-                "name": "C, Java, C#",
-                "proficiency": 80
-            },
-            {
-                "name": "HTML, CSS, JavaScript",
-                "proficiency": 90
-            },
-            {
-                "name": "SQL / NoSQL",
-                "proficiency": 80
-            },
-            {
-                "name": "Express.js",
-                "proficiency": 75
-            },
-            {
-                "name": "Node.js",
-                "proficiency": 70
-            },
-            {
-                "name": "Azure, AWS",
-                "proficiency": 65
-            }
-        ],
-        "soft": [
-            {
-                "name": "Communication"
-            },
-            {
-                "name": "Problem Solving"
-            },
-            {
-                "name": "Leadership"
-            },
-            {
-                "name": "Time Management"
-            },
-            {
-                "name": "Research"
-            }
-        ],
-        "languages": [
-            {
-                "name": "English"
-            },
-            {
-                "name": "Hindi"
-            },
-            {
-                "name": "Nepali"
-            }
-        ],
-        "tools": [
-            {
-                "name": "Docker"
-            },
-            {
-                "name": "MCP Tool"
-            },
-            {
-                "name": "MCP Tool"
-            },
-            {
-                "name": "Postman"
-            },
-            {
-                "name": "Git & GitHub"
-            },
-            {
-                "name": "VS Code"
-            },
-            {
-                "name": "Docker"
-            },
-            {
-                "name": "PostgreSQL"
-            }
-        ]
-    },
-    "projects": [
-        {
-            "title": "NBM-LungNet",
-            "description": "This project focuses on lung cancer and classifying Normal, Benign, and Malignant cases",
-            "technologies": [
-                "Python",
-                "Djano",
-                "ResNet50",
-                "DenseNet121",
-                "EnhancedCNN"
-            ]
+    {
+        "personal_info": {
+            "name": "Prasiddha Regmi",
+            "title": "Software Engineer | Data Science | Analytics",
+            "bio": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning.",
+            "email": "regmisailesh9999@gmail.com",
+            "phone": "+977-9863144095",
+            "location": "Dhapasi, Kathmandu",
+            "birth_date": "",
+            "linkedin_url": "https://www.linkedin.com/in/prasiddha-regmi-693763211/",
+            "github_url": "https://github.com/Prasiddha9999"
         },
-        {
-            "title": "House Price Prediction",
-            "description": "Utilizes big data to forecast house prices.",
-            "technologies": [
-                "Python",
-                "Django",
-                "Liner regression",
-                "BigData",
-                "PySpark"
-            ]
+        "about": {
+            "title": "Who am I ?",
+            "description": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning."
         },
-        {
-            "title": "Scoreboard",
-            "description": "An embedded system capable of adjusting game scores.",
-            "technologies": [
-                "C++",
-                "Tinkercad"
-            ]
-        },
-        {
-            "title": "Sewa Ghar",
-            "description": "A Python-based home service provider web app where users select workers based on their details. (Concept of in driver)",
-            "technologies": [
-                "Python",
-                "Django",
-                "HTML",
-                "CSS",
-                "JavaScript"
-            ]
-        },
-        {
-            "title": "Fusion Info tek",
-            "description": "It Company of United states.",
-            "technologies": [
-                "Python",
-                "Django",
-                "HTML",
-                "CSS",
-                "JavaScript"
-            ]
-        },
-        {
-            "title": "Weather App",
-            "description": "Displays live weather using an API.",
-            "technologies": [
-                "Python",
-                "Django",
-                "HTML",
-                "CSS",
-                "JavaScript"
-            ]
-        },
-        {
-            "title": "Mini Apps",
-            "description": "Fun and handy tools like Date Converter, Rasifal, and Love Calculator. Easily convert dates, check your horoscope, or test love compatibility in seconds.",
-            "technologies": [
-                "Python",
-                "Django",
-                "HTML",
-                "CSS",
-                "JavaScript"
-            ]
-        },
-        {
-            "title": "Smart Car Parking System",
-            "description": "Automatically assigns parking slots and opens doors when slots are free.",
-            "technologies": [
-                "Arduino",
-                "C++",
-                "Sensors",
-                "IoT"
-            ]
-        },
-        {
-            "title": "Gesture Control System",
-            "description": "Controls video using sensors.",
-            "technologies": [
-                "Ultrasonic Sensor",
-                "Arduino",
-                "C++ language"
-            ]
-        }
-    ],
-    "experience": [
-        {
-            "title": "Software Engineer (Intern)",
-            "company": "PortPro",
-            "period": "Aug 2025 - Present"
-        },
-        {
-            "title": "Data Science Intern",
-            "company": "Wayspire",
-            "period": "Jan 2024 - May 2024"
-        },
-        {
-            "title": "IT Supporter Intern",
-            "company": "Herald College Kathmandu",
-            "period": "Jan 2022 - Dec 2022"
-        }
-    ],
-    "education": [
-        {
-            "degree": "MSc-CS",
-            "institution": "Sharda University",
-            "period": "2023 - Present"
-        },
-        {
-            "degree": "BSc (Hons) in Computer Science",
-            "institution": "University Of Wolverhampton",
-            "period": "2020 - 2023"
-        }
-    ],
-    "interests": [
-        {
-            "title": "KFC",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Burgers",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Nepali Mutton Thakali Set",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Mutton Momo",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Chicken Sekuwa",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Pizza",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Newari Khaja Set",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Chicken Biryani",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Aloo Paratha",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "Chowmein",
-            "category": "food",
-            "description": ""
-        },
-        {
-            "title": "GTA 5",
-            "category": "gaming",
-            "description": ""
-        },
-        {
-            "title": "DLS 2025",
-            "category": "gaming",
-            "description": ""
-        },
-        {
-            "title": "FIFA",
-            "category": "gaming",
-            "description": ""
-        },
-        {
-            "title": "Asphalt 9",
-            "category": "gaming",
-            "description": ""
-        },
-        {
-            "title": "Songs by Sushant KC",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Songs by Arijit Singh",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Lo-Fi Chill Beats",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Nepali Acoustic Songs",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Bollywood Romantic Songs",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Imagine Dragons",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Instrumental Focus Music",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Slow Pop",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Soft Rock",
-            "category": "music",
-            "description": ""
-        },
-        {
-            "title": "Badminton",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Carrom",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Pool",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Cricket",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Football",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Cycling",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Hiking / Trekking",
-            "category": "sports",
-            "description": ""
-        },
-        {
-            "title": "Pokhara Lakeside",
-            "category": "travel",
-            "description": ""
-        },
-        {
-            "title": "Laddhak, Baralacha Pass, Manali",
-            "category": "travel",
-            "description": ""
-        },
-        {
-            "title": "Nagarkot",
-            "category": "travel",
-            "description": ""
-        },
-        {
-            "title": "Bandipur Cultural Tour",
-            "category": "travel",
-            "description": ""
-        }
-    ],
-    "daily_routine": {
-        "weekday": {
-            "schedule": [
+        "skills": {
+            "technical": [
                 {
-                    "time": "6:00 AM",
-                    "activity": "Wake up"
+                    "name": "N8N"
                 },
                 {
-                    "time": "6:00 AM - 7:00 AM",
-                    "activity": "Freshen up"
+                    "name": "Python"
                 },
                 {
-                    "time": "7:00 AM - 7:30 AM",
-                    "activity": "Get ready for office"
+                    "name": "Django Framework"
                 },
                 {
-                    "time": "7:30 AM - 8:00 AM",
-                    "activity": "Commute to office (bike)"
+                    "name": "Express.js"
                 },
                 {
-                    "time": "8:00 AM - 5:00 PM",
-                    "activity": "Office work"
+                    "name": "Node.js"
                 },
                 {
-                    "time": "5:00 PM - 5:30 PM",
-                    "activity": "Commute back home (bike)"
+                    "name": "AI"
                 },
                 {
-                    "time": "5:30 PM - 6:00 PM",
-                    "activity": "Freshen up after reaching home"
+                    "name": "Data Science"
                 },
                 {
-                    "time": "6:00 PM - 6:30 PM",
-                    "activity": "Light mobile/relaxation time"
+                    "name": "ML"
                 },
                 {
-                    "time": "6:30 PM - 7:30 PM",
-                    "activity": "Cook food"
+                    "name": "DL"
                 },
                 {
-                    "time": "7:30 PM - 8:00 PM",
-                    "activity": "Dinner"
+                    "name": "C"
                 },
                 {
-                    "time": "8:00 PM - 11:00 PM",
-                    "activity": "Work on personal/external projects or watch movies/relax"
+                    "name": "Java"
                 },
                 {
-                    "time": "11:00 PM - 6:00 AM",
-                    "activity": "Sleep"
+                    "name": "C#"
+                },
+                {
+                    "name": "HTML"
+                },
+                {
+                    "name": "CSS"
+                },
+                {
+                    "name": "JavaScript"
+                },
+                {
+                    "name": "SQL"
+                },
+                {
+                    "name": "NoSQL"
+                },
+                {
+                    "name": "Azure"
+                },
+                {
+                    "name": "AWS"
+                }
+            ],
+            "soft": [
+                {
+                    "name": "Communication"
+                },
+                {
+                    "name": "Problem Solving"
+                },
+                {
+                    "name": "Leadership"
+                },
+                {
+                    "name": "Time Management"
+                },
+                {
+                    "name": "Research"
+                }
+            ],
+            "languages": [
+                {
+                    "name": "English"
+                },
+                {
+                    "name": "Hindi"
+                },
+                {
+                    "name": "Nepali"
+                }
+            ],
+            "tools": [
+                {
+                    "name": "Docker"
+                },
+                {
+                    "name": "MCP Tool"
+                },
+                {
+                    "name": "MCP Tool"
+                },
+                {
+                    "name": "Postman"
+                },
+                {
+                    "name": "VS Code"
+                },
+                {
+                    "name": "Docker"
+                },
+                {
+                    "name": "PostgreSQL"
+                },
+                {
+                    "name": "Git"
+                },
+                {
+                    "name": "GitHub"
                 }
             ]
         },
-        "weekend": {
-            "schedule": [
-                {
-                    "time": "8:00 AM",
-                    "activity": "Wake up"
-                },
-                {
-                    "time": "8:00 AM - 9:00 AM",
-                    "activity": "Freshen up"
-                },
-                {
-                    "time": "9:00 AM - 10:00 AM",
-                    "activity": "Breakfast"
-                },
-                {
-                    "time": "10:00 AM - 6:00 PM",
-                    "activity": "Travel for relaxation or Work on external projects or Watch movies / enjoy free time"
-                },
-                {
-                    "time": "6:00 PM - 6:30 PM",
-                    "activity": "Relax / mobile time"
-                },
-                {
-                    "time": "6:30 PM - 7:30 PM",
-                    "activity": "Cook food"
-                },
-                {
-                    "time": "7:30 PM - 8:00 PM",
-                    "activity": "Dinner"
-                },
-                {
-                    "time": "8:00 PM - 11:00 PM",
-                    "activity": "External projects or entertainment"
-                },
-                {
-                    "time": "11:00 PM - 6:00 AM",
-                    "activity": "Sleep"
-                }
-            ]
+        "projects": [
+            {
+                "title": "NBM-LungNet",
+                "description": "This project focuses on lung cancer and classifying Normal, Benign, and Malignant cases",
+                "technologies": [
+                    "Python",
+                    "Djano",
+                    "ResNet50",
+                    "DenseNet121",
+                    "EnhancedCNN"
+                ]
+            },
+            {
+                "title": "House Price Prediction",
+                "description": "Utilizes big data to forecast house prices.",
+                "technologies": [
+                    "Python",
+                    "Django",
+                    "Liner regression",
+                    "BigData",
+                    "PySpark"
+                ]
+            },
+            {
+                "title": "Scoreboard",
+                "description": "An embedded system capable of adjusting game scores.",
+                "technologies": [
+                    "C++",
+                    "Tinkercad"
+                ]
+            },
+            {
+                "title": "Sewa Ghar",
+                "description": "A Python-based home service provider web app where users select workers based on their details. (Concept of in driver)",
+                "technologies": [
+                    "Python",
+                    "Django",
+                    "HTML",
+                    "CSS",
+                    "JavaScript"
+                ]
+            },
+            {
+                "title": "Fusion Info tek",
+                "description": "It Company of United states.",
+                "technologies": [
+                    "Python",
+                    "Django",
+                    "HTML",
+                    "CSS",
+                    "JavaScript"
+                ]
+            },
+            {
+                "title": "Weather App",
+                "description": "Displays live weather using an API.",
+                "technologies": [
+                    "Python",
+                    "Django",
+                    "HTML",
+                    "CSS",
+                    "JavaScript"
+                ]
+            },
+            {
+                "title": "Mini Apps",
+                "description": "Fun and handy tools like Date Converter, Rasifal, and Love Calculator. Easily convert dates, check your horoscope, or test love compatibility in seconds.",
+                "technologies": [
+                    "Python",
+                    "Django",
+                    "HTML",
+                    "CSS",
+                    "JavaScript"
+                ]
+            },
+            {
+                "title": "Smart Car Parking System",
+                "description": "Automatically assigns parking slots and opens doors when slots are free.",
+                "technologies": [
+                    "Arduino",
+                    "C++",
+                    "Sensors",
+                    "IoT"
+                ]
+            },
+            {
+                "title": "Gesture Control System",
+                "description": "Controls video using sensors.",
+                "technologies": [
+                    "Ultrasonic Sensor",
+                    "Arduino",
+                    "C++ language"
+                ]
+            }
+        ],
+        "experience": [
+            {
+                "title": "Software Engineer",
+                "company": "PortPro",
+                "period": "Nov 2025- Present"
+            },
+            {
+                "title": "Software Engineer (Intern)",
+                "company": "PortPro",
+                "period": "Aug 2025 - Nov 2025"
+            },
+            {
+                "title": "Data Science Intern",
+                "company": "Wayspire",
+                "period": "Jan 2024 - May 2024"
+            },
+            {
+                "title": "IT Supporter Intern",
+                "company": "Herald College Kathmandu",
+                "period": "Jan 2022 - Dec 2022"
+            }
+        ],
+        "education": [
+            {
+                "degree": "MSc-CS",
+                "institution": "Sharda University",
+                "period": "2023 - Present"
+            },
+            {
+                "degree": "BSc (Hons) in Computer Science",
+                "institution": "University Of Wolverhampton",
+                "period": "2020 - 2023"
+            }
+        ],
+        "interests": [
+            {
+                "title": "KFC",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Burgers",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Nepali Mutton Thakali Set",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Mutton Momo",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Chicken Sekuwa",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Pizza",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Newari Khaja Set",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Chicken Biryani",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Aloo Paratha",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "Chowmein",
+                "category": "food",
+                "description": ""
+            },
+            {
+                "title": "GTA 5",
+                "category": "gaming",
+                "description": ""
+            },
+            {
+                "title": "DLS 2025",
+                "category": "gaming",
+                "description": ""
+            },
+            {
+                "title": "FIFA",
+                "category": "gaming",
+                "description": ""
+            },
+            {
+                "title": "Asphalt 9",
+                "category": "gaming",
+                "description": ""
+            },
+            {
+                "title": "Songs by Sushant KC",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Songs by Arijit Singh",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Lo-Fi Chill Beats",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Nepali Acoustic Songs",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Bollywood Romantic Songs",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Imagine Dragons",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Instrumental Focus Music",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Slow Pop",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Soft Rock",
+                "category": "music",
+                "description": ""
+            },
+            {
+                "title": "Badminton",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Carrom",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Pool",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Cricket",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Football",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Cycling",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Hiking / Trekking",
+                "category": "sports",
+                "description": ""
+            },
+            {
+                "title": "Pokhara Lakeside",
+                "category": "travel",
+                "description": ""
+            },
+            {
+                "title": "Laddhak, Baralacha Pass, Manali",
+                "category": "travel",
+                "description": ""
+            },
+            {
+                "title": "Nagarkot",
+                "category": "travel",
+                "description": ""
+            },
+            {
+                "title": "Bandipur Cultural Tour",
+                "category": "travel",
+                "description": ""
+            }
+        ],
+        "daily_routine": {
+            "weekday": {
+                "schedule": []
+            },
+            "weekend": {
+                "schedule": []
+            }
         }
     }
+}
 }
 
 def get_portfolio_data():
@@ -678,9 +620,9 @@ HOW TO ANSWER SPECIFIC COMMON QUESTIONS:
    "I know English, Hindi, and Nepali."
 
 4. Question: What are your top technical skills? or What is Prasiddha good at?
-   Response method: Use technical skills and include proficiency percentages. Keep it concise - only mention top skills.
+   Response method: Use technical skills from the portfolio data. Keep it concise - only mention top skills. Do NOT mention proficiency percentages as they are no longer used.
    Example:
-   "I am good at Python, Django Framework, and HTML CSS JavaScript, all at 90 percent proficiency. I also have strong skills in backend development, data pipelines, and scalable applications."
+   "I am good at Python, Django Framework, HTML, CSS, and JavaScript. I also have strong skills in backend development, data pipelines, and scalable applications."
 
 5. Question: Tell me about your projects.
    Response method: List each project's title, short description, and technologies.

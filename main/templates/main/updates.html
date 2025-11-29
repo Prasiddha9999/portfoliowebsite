@@ -2,7 +2,7 @@
 <html lang="en" id="html-root">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="description" content="{% if site_config %}{{ site_config.site_description }}{% else %}{{ name }} - Updates and Moments{% endif %}">
     <meta name="keywords" content="portfolio, updates, {{ name }}, social feed">
     <meta name="author" content="{{ name }}">
@@ -11,6 +11,12 @@
     <link rel="icon" type="image/x-icon" href="{{ site_config.favicon.url }}">
     {% endif %}
     {% load static %}
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Regmicode">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
@@ -21,17 +27,40 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .back-to-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
 </head>
 <body>
 
-    <!-- Theme Switcher -->
-    <div class="theme-switcher" id="theme-switcher">
-        <i class="fas fa-moon"></i>
-    </div>
-
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
+            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <img src="{% if site_config %}{{ site_config.get_navbar_button_image }}{% else %}https://raw.githubusercontent.com/feathericons/feather/master/icons/menu.svg{% endif %}" alt="Menu" class="navbar-toggler-icon-img">
+            </button>
+            <!-- Logo on the left -->
             <a class="navbar-brand" href="{% url 'index' %}">
                 {% if site_config.logo %}
                     <img src="{{ site_config.logo.url }}" alt="{{ name }}" class="navbar-logo">
@@ -39,36 +68,49 @@
                     <img src="{% static 'img/logo.png' %}" alt="{{ name }}" class="navbar-logo">
                 {% endif %}
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#home">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#about">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#skills">Skills</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#experience">Experience</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#education">Education</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#projects">Projects</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{% url 'updates' %}">Updates</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#contact">Contact</a>
-                    </li>
-                </ul>
+            <!-- Nav links centered -->
+            <div class="navbar-center-content">
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#home">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#skills">Skills</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#experience">Experience</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#education">Education</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#projects">Projects</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'updates' %}">Updates</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'index' %}#contact">Contact</a>
+                        </li>
+                        <!-- Theme Switcher inside navbar (visible on mobile when expanded) -->
+                        <li class="nav-item d-lg-none">
+                            <div class="theme-switcher-nav" id="theme-switcher-mobile">
+                                <i class="fas fa-moon"></i>
+                                <span>Dark Mode</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Theme Switcher for desktop (always visible on right) -->
+            <div class="navbar-actions d-none d-lg-flex">
+                <div class="theme-switcher" id="theme-switcher">
+                    <i class="fas fa-moon"></i>
+                </div>
             </div>
         </div>
     </nav>
@@ -232,15 +274,100 @@
     </div>
 
     <!-- Footer -->
-    <footer class="footer bg-dark text-light py-4">
+    <footer class="footer">
         <div class="container">
             <div class="row">
+                <div class="col-md-6">
+                    <h3>{{ name }}</h3>
+                    <p>{{ personal_info.title|default:"Full Stack Developer" }}</p>
+                    {% if personal_info.bio %}
+                    <p class="footer-bio">{{ personal_info.bio|truncatewords:20 }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links">
+                        {% if personal_info.github_url %}
+                        <a href="{{ personal_info.github_url }}" target="_blank" class="social-link"><i class="fab fa-github"></i></a>
+                        {% endif %}
+                        {% if personal_info.linkedin_url %}
+                        <a href="{{ personal_info.linkedin_url }}" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>
+                        {% endif %}
+                        {% if personal_info.twitter_url %}
+                        <a href="{{ personal_info.twitter_url }}" target="_blank" class="social-link"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if personal_info.facebook_url %}
+                        <a href="{{ personal_info.facebook_url }}" target="_blank" class="social-link"><i class="fab fa-facebook"></i></a>
+                        {% endif %}
+                        {% if personal_info.instagram_url %}
+                        <a href="{{ personal_info.instagram_url }}" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3">
                 <div class="col-12 text-center">
-                    <p class="mb-0">&copy; {% now "Y" %} {{ personal_info.name|default:"Prasiddha Regmi" }}. All rights reserved.</p>
+                    <p class="copyright">
+                        {% if site_config.footer_text %}
+                            {{ site_config.footer_text }}
+                        {% else %}
+                            &copy; {% now "Y" %} {{ name }}. All Rights Reserved.
+                        {% endif %}
+                    </p>
                 </div>
             </div>
         </div>
     </footer>
+
+    <!-- Back to Top Button -->
+    <a href="javascript:void(0)" class="back-to-top" id="back-to-top"><i class="fas fa-arrow-up"></i></a>
+
+    <!-- Chat Icon Button -->
+    {% if chat_config and chat_config.is_visible %}
+    <div class="chat-icon-btn" id="chat-icon-btn" style="background-color: {{ chat_config.primary_color }};">
+        <i class="fas fa-comments"></i>
+        <span class="chat-badge" id="chat-badge" style="display: none;">1</span>
+    </div>
+
+    <!-- Chat Side Panel -->
+    <div class="chat-panel" id="chat-panel">
+        <div class="chat-panel-header" style="background-color: {{ chat_config.primary_color }};">
+            <div class="chat-header-info">
+                <h4><i class="fas fa-robot me-2"></i>{{ chat_config.header_text }}</h4>
+                <small>{{ chat_config.description }}</small>
+            </div>
+            <button class="chat-close-btn" id="chat-close-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message bot-message">
+                <div class="message-avatar">
+                    {% if chat_config.agent_photo %}
+                        <img src="{{ chat_config.agent_photo.url }}" alt="Agent" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    {% elif personal_info.profile_image %}
+                        <img src="{{ personal_info.profile_image.url }}" alt="{{ name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    {% else %}
+                        <i class="fas fa-robot"></i>
+                    {% endif %}
+                </div>
+                <div class="message-content">
+                    <p>{{ chat_config.first_message }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <form id="chat-form" class="chat-form">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Type your message..." autocomplete="off" required>
+                <button type="submit" class="chat-send-btn" id="chat-send-btn" style="background-color: {{ chat_config.primary_color }};">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Overlay (for mobile) -->
+    <div class="chat-overlay" id="chat-overlay"></div>
+    {% endif %}
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

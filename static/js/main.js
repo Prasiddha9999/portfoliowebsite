@@ -61,11 +61,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Navbar scroll effect
+    // Navbar scroll effect - navbar is always fixed now
     const navbar = document.querySelector('.navbar');
 
+    // Navbar is always fixed, so we can add scrolled class for any scroll
+    // This allows for potential future styling changes if needed
     window.addEventListener('scroll', function() {
-        if (window.scrollY > 50) {
+        if (window.scrollY > 10) {
             navbar.classList.add('scrolled');
         } else {
             navbar.classList.remove('scrolled');
@@ -90,6 +92,46 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
+
+    // Scroll-triggered animations for elements
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0) scale(1)';
+                entry.target.classList.add('animated');
+            }
+        });
+    }, observerOptions);
+
+    // Observe skill cards for stagger animation
+    document.querySelectorAll('.skill-card').forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px) scale(0.9)';
+        card.style.transition = `all 0.6s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.05}s`;
+        observer.observe(card);
+    });
+
+    // Observe project cards
+    document.querySelectorAll('.project-card').forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(40px) scale(0.95)';
+        card.style.transition = `all 0.7s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.1}s`;
+        observer.observe(card);
+    });
+
+    // Observe section titles
+    document.querySelectorAll('.section-title').forEach(title => {
+        title.style.opacity = '0';
+        title.style.transform = 'translateY(30px)';
+        title.style.transition = 'all 0.8s ease-out';
+        observer.observe(title);
+    });
 
     // Smooth scrolling for navigation links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -184,84 +226,119 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Theme Switcher with improved mobile support
     const themeSwitcher = document.getElementById('theme-switcher');
-    if (themeSwitcher) {
-        const themeIcon = themeSwitcher.querySelector('i');
-        let darkMode = localStorage.getItem('darkMode') === 'enabled';
+    const themeSwitcherMobile = document.getElementById('theme-switcher-mobile');
+    let darkMode = localStorage.getItem('darkMode') === 'enabled';
 
-        // Function to apply dark mode
-        const applyDarkMode = (enable) => {
-            if (enable) {
-                // Apply to both HTML and body elements for complete coverage
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-                document.getElementById('html-root').classList.add('dark-mode');
-
-                // Update icon and add active class
-                if (themeIcon) {
-                    themeIcon.classList.remove('fa-moon');
-                    themeIcon.classList.add('fa-sun');
-                }
-                themeSwitcher.classList.add('active');
-
-                // Store preference
-                localStorage.setItem('darkMode', 'enabled');
-
-                // Add meta theme-color for mobile browsers
-                let metaThemeColor = document.querySelector('meta[name="theme-color"]');
-                if (!metaThemeColor) {
-                    metaThemeColor = document.createElement('meta');
-                    metaThemeColor.name = 'theme-color';
-                    document.head.appendChild(metaThemeColor);
-                }
-                metaThemeColor.content = '#121a2e';
-            } else {
-                // Remove from both HTML and body elements
-                document.documentElement.classList.remove('dark-mode');
-                document.body.classList.remove('dark-mode');
-                document.getElementById('html-root').classList.remove('dark-mode');
-
-                // Update icon and remove active class
-                if (themeIcon) {
-                    themeIcon.classList.remove('fa-sun');
-                    themeIcon.classList.add('fa-moon');
-                }
-                themeSwitcher.classList.remove('active');
-
-                // Clear preference
-                localStorage.setItem('darkMode', null);
-
-                // Update meta theme-color
-                let metaThemeColor = document.querySelector('meta[name="theme-color"]');
-                if (metaThemeColor) {
-                    metaThemeColor.content = '#ffffff';
-                }
-            }
-        };
-
-        // Apply dark mode if it was enabled previously
-        applyDarkMode(darkMode);
-
-        // Check for system preference
-        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
-        if (!localStorage.getItem('darkMode') && prefersDarkScheme.matches) {
-            applyDarkMode(true);
-            darkMode = true;
+    // Function to update all theme switcher icons
+    const updateThemeIcons = (enable) => {
+        const icons = [];
+        if (themeSwitcher) {
+            const icon = themeSwitcher.querySelector('i');
+            if (icon) icons.push({ element: icon, container: themeSwitcher });
+        }
+        if (themeSwitcherMobile) {
+            const icon = themeSwitcherMobile.querySelector('i');
+            if (icon) icons.push({ element: icon, container: themeSwitcherMobile });
         }
 
-        // Listen for theme switcher click
+        icons.forEach(({ element, container }) => {
+            if (enable) {
+                element.classList.remove('fa-moon');
+                element.classList.add('fa-sun');
+                container.classList.add('active');
+            } else {
+                element.classList.remove('fa-sun');
+                element.classList.add('fa-moon');
+                container.classList.remove('active');
+            }
+        });
+    };
+
+    // Function to apply dark mode
+    const applyDarkMode = (enable) => {
+        if (enable) {
+            // Apply to both HTML and body elements for complete coverage
+            document.documentElement.classList.add('dark-mode');
+            document.body.classList.add('dark-mode');
+            const htmlRoot = document.getElementById('html-root');
+            if (htmlRoot) htmlRoot.classList.add('dark-mode');
+
+            // Update icons
+            updateThemeIcons(true);
+
+            // Store preference
+            localStorage.setItem('darkMode', 'enabled');
+
+            // Add meta theme-color for mobile browsers
+            let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+            if (!metaThemeColor) {
+                metaThemeColor = document.createElement('meta');
+                metaThemeColor.name = 'theme-color';
+                document.head.appendChild(metaThemeColor);
+            }
+            metaThemeColor.content = '#121a2e';
+        } else {
+            // Remove from both HTML and body elements
+            document.documentElement.classList.remove('dark-mode');
+            document.body.classList.remove('dark-mode');
+            const htmlRoot = document.getElementById('html-root');
+            if (htmlRoot) htmlRoot.classList.remove('dark-mode');
+
+            // Update icons
+            updateThemeIcons(false);
+
+            // Clear preference
+            localStorage.setItem('darkMode', null);
+
+            // Update meta theme-color
+            let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+            if (metaThemeColor) {
+                metaThemeColor.content = '#ffffff';
+            }
+        }
+    };
+
+    // Apply dark mode if it was enabled previously
+    applyDarkMode(darkMode);
+
+    // Check for system preference
+    const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    if (!localStorage.getItem('darkMode') && prefersDarkScheme.matches) {
+        applyDarkMode(true);
+        darkMode = true;
+    }
+
+    // Listen for theme switcher clicks (desktop)
+    if (themeSwitcher) {
         themeSwitcher.addEventListener('click', function() {
             darkMode = !darkMode;
             applyDarkMode(darkMode);
         });
+    }
 
-        // Listen for system preference changes
-        prefersDarkScheme.addEventListener('change', (e) => {
-            if (!localStorage.getItem('darkMode')) {
-                applyDarkMode(e.matches);
-                darkMode = e.matches;
+    // Listen for theme switcher clicks (mobile)
+    if (themeSwitcherMobile) {
+        themeSwitcherMobile.addEventListener('click', function() {
+            darkMode = !darkMode;
+            applyDarkMode(darkMode);
+            // Close navbar after switching theme on mobile
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+                const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
+                    toggle: false
+                });
+                bsCollapse.hide();
             }
         });
     }
+
+    // Listen for system preference changes
+    prefersDarkScheme.addEventListener('change', (e) => {
+        if (!localStorage.getItem('darkMode')) {
+            applyDarkMode(e.matches);
+            darkMode = e.matches;
+        }
+    });
 
     // Floating Action Button - Removed
     // const floatingActionBtn = document.getElementById('floating-action-btn');
