@@ -14,8 +14,7 @@ class Agent:
 # Prasiddha's Portfolio Data - All information stored here
 # This data is automatically updated from the database
 PORTFOLIO_DATA = {
-    {
-        "personal_info": {
+    "personal_info": {
             "name": "Prasiddha Regmi",
             "title": "Software Engineer | Data Science | Analytics",
             "bio": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning.",
@@ -457,8 +456,6 @@ PORTFOLIO_DATA = {
                 "schedule": []
             }
         }
-    }
-}
 }
 
 def get_portfolio_data():
