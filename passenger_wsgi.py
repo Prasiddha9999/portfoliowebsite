@@ -11,7 +11,11 @@ os.environ['DJANGO_SETTINGS_MODULE'] = 'Portfolio.settings'  # Fixed: should be 
 
 # Set Google API Key for Chat Agent
 # Get your API key from: https://makersuite.google.com/app/apikey
-os.environ['GOOGLE_API_KEY'] = 'REMOVED_GOOGLE_API_KEY'
+# For Passenger, setting it here ensures it's available to the application
+# The code checks environment variables first, then falls back to this setting
+if not os.environ.get('GOOGLE_API_KEY') and not os.environ.get('GEMINI_API_KEY'):
+    # Set the API key (same one that works locally)
+    os.environ['GOOGLE_API_KEY'] = 'REMOVED_GOOGLE_API_KEY'
 
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
