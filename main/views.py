@@ -986,16 +986,21 @@ def _generate(api_key, model_name, prompt):
         from google import genai
         from google.genai import types
     except ImportError:
-        import google.generativeai as legacy
-        legacy.configure(api_key=api_key)
-        return legacy.GenerativeModel(model_name).generate_content(prompt).text
-    client = _genai_clients.get(api_key)
-    if client is None:
-        client = _genai_clients[api_key] = genai.Client(api_key=api_key)
-    config = types.GenerateContentConfig(max_output_tokens=700)
-    if 'flash' in model_name:
-        config.thinking_config = types.ThinkingConfig(thinking_budget=0)
-    return client.models.generate_content(model=model_name, contents=prompt, config=config).text
+        genai = None
+    if genai is not None:
+        try:
+            client = _genai_clients.get(api_key)
+            if client is None:
+                client = _genai_clients[api_key] = genai.Client(api_key=api_key)
+            config = types.GenerateContentConfig(max_output_tokens=700)
+            if 'flash' in model_name:
+                config.thinking_config = types.ThinkingConfig(thinking_budget=0)
+            return client.models.generate_content(model=model_name, contents=prompt, config=config).text
+        except Exception as exc:
+            print(f"google-genai {model_name} failed, trying google-generativeai: {exc!r}")
+    import google.generativeai as legacy
+    legacy.configure(api_key=api_key)
+    return legacy.GenerativeModel(model_name).generate_content(prompt).text
 
 
 @csrf_exempt
@@ -1029,7 +1034,7 @@ def chat_api(request):
             if text:
                 return JsonResponse({'success': True, 'response': text, 'source': model_name})
         except Exception as exc:
-            print(f"Chat model {model_name} failed: {exc}")
+            print(f"Chat model {model_name} failed: {exc!r}")
     return JsonResponse({'success': True, 'response': "I couldn't answer that just now. Please try again, or reach me directly:\n" + "\n".join(_contact_lines())})
 
 
