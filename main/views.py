@@ -1,6 +1,6 @@
 
 import os
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse, Http404
@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django.views.static import serve
 import json
+from urllib.parse import quote
 from datetime import datetime
 from .models import (
     Contact, Education, Experience, Project, About, DailyHoroscope,
@@ -23,17 +24,13 @@ def index(request):
     """
     View for the home page
     """
-    print("Request method:", request.method)
     if request.method == 'POST':
-        print("POST data:", request.POST)
         if 'contact_form' in request.POST:
-            print("Processing contact form")
             name = request.POST.get('name')
             email = request.POST.get('email')
             subject = request.POST.get('subject')
             message = request.POST.get('message')
 
-            print(f"Form data: {name}, {email}, {subject}, {message}")
 
             # Save to database
             try:
@@ -44,7 +41,6 @@ def index(request):
                     message=message
                 )
                 contact.save()
-                print("Contact saved successfully!")
 
                 # Store contact info in session for thank you page
                 request.session['contact_name'] = name
@@ -153,7 +149,96 @@ def index(request):
         'github': personal_info.github_url if personal_info else '#',
         'linkedin': personal_info.linkedin_url if personal_info else '#',
     }
+    unique_tech = _unique_skills(technical_skills)
+    context.update({
+        'skill_groups': _group_skills(unique_tech),
+        'tools': _unique_skills(tools),
+        'home_projects': projects[:6],
+        'project_count': projects.count(),
+        'location_link': f"https://www.google.com/maps/search/?api=1&query={quote(context['location'])}",
+        'seo': {'title': f"{context['name']} · {context['title']}"},
+    })
     return render(request, 'main/index.html', context)
+
+
+SKILL_GROUPS = [
+    ("Languages", {"python", "javascript", "typescript", "c", "c++", "java", "c#", "sql", "html", "css"}),
+    ("Backend & APIs", {"django", "django framework", "express.js", "node.js", "fastapi", "flask", "rest api", "rest apis"}),
+    ("Data, AI & automation", {"ai", "ml", "dl", "data science", "n8n", "pyspark", "spark", "pandas"}),
+    ("Cloud & data stores", {"aws", "azure", "gcp", "nosql", "mongodb", "postgresql", "mysql", "redis"}),
+]
+
+
+def _unique_skills(skills):
+    seen, out = set(), []
+    for skill in skills:
+        key = skill.name.strip().lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(skill)
+    return out
+
+
+def _group_skills(skills):
+    groups = {label: [] for label, _ in SKILL_GROUPS}
+    other = []
+    for skill in skills:
+        key = skill.name.strip().lower()
+        label = next((label for label, keys in SKILL_GROUPS if key in keys), None)
+        (groups[label] if label else other).append(skill)
+    result = [(label, items) for label, items in groups.items() if items]
+    if other:
+        result.append(("More", other))
+    return result
+
+
+def projects_page(request):
+    projects = Project.objects.filter(is_active=True).order_by('order', '-created_at')
+    by_key = {}
+    for p in projects:
+        if p.category and p.category.strip():
+            by_key.setdefault(p.category.strip().lower(), p.category.strip())
+    categories = sorted(by_key.values(), key=str.lower)
+    return render(request, 'main/projects.html', {
+        'projects': projects,
+        'categories': categories,
+        'seo': {'title': 'Work · Prasiddha Regmi', 'description': 'Selected software, data and AI projects: live products, research prototypes and embedded systems.'},
+    })
+
+
+def post_detail(request, post_id):
+    post = get_object_or_404(Post, pk=post_id, is_active=True)
+    comments = post.comments.filter(is_approved=True).order_by('created_at')
+    more = Post.objects.filter(is_active=True).exclude(pk=post.pk).order_by('-created_at')[:3]
+    first_line = (post.content or '').strip().splitlines()[0] if (post.content or '').strip() else 'Update'
+    return render(request, 'main/post_detail.html', {
+        'post': post,
+        'comments': comments,
+        'more_posts': more,
+        'seo': {
+            'title': f"{first_line[:60]} · Updates",
+            'description': (post.content or '')[:155],
+            'image': request.build_absolute_uri(post.image.url) if post.image else None,
+            'type': 'article',
+        },
+    })
+
+
+def robots_txt(request):
+    from django.http import HttpResponse
+    body = "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /test-form/\n"
+    body += f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}\n"
+    return HttpResponse(body, content_type="text/plain")
+
+
+def sitemap_xml(request):
+    from django.http import HttpResponse
+    from django.urls import reverse
+    urls = [reverse('index'), reverse('projects'), reverse('updates'), reverse('services')]
+    urls += [reverse('post_detail', args=[p.pk]) for p in Post.objects.filter(is_active=True)]
+    items = "".join(f"<url><loc>{request.build_absolute_uri(u)}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>'
+    return HttpResponse(xml, content_type="application/xml")
 
 def updates(request):
     """View for the social feed/updates page"""
@@ -172,6 +257,7 @@ def updates(request):
         'posts': posts,
         'name': personal_info.name if personal_info else 'Your Name',
     }
+    context['seo'] = {'title': 'Updates · Prasiddha Regmi', 'description': 'Short notes, milestones and moments from my work and life.'}
     return render(request, 'main/updates.html', context)
 
 
@@ -218,6 +304,7 @@ def services(request):
         except ValueError as e:
             context['error_message'] = str(e)
 
+    context['seo'] = {'title': 'Tools · Prasiddha Regmi', 'description': 'Free mini tools: Nepali date converter (BS/AD), live weather, daily horoscope (Rasifal) and a love calculator.'}
     return render(request, 'main/services.html', context)
 
 def thank_you(request):

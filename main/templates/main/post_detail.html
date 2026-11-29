@@ -1,0 +1,77 @@
+{% extends "main/base.html" %}
+{% load portfolio_tags %}
+{% block head %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"{{ post.content|headline|escapejs }}","datePublished":"{{ post.created_at|date:'c' }}","dateModified":"{{ post.updated_at|date:'c' }}","author":{"@type":"Person","name":"{{ site_name|escapejs }}"}{% if post.image %},"image":"{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}"{% endif %},"mainEntityOfPage":"{{ canonical_url }}"}
+</script>
+{% endblock %}
+{% block content %}
+<article class="wrap article" data-post-id="{{ post.id }}">
+  <header class="article-head">
+    <a class="link-arrow mono muted" href="{% url 'updates' %}"><svg class="icon"><use href="#i-left"/></svg> All updates</a>
+    <h1>{{ post.content|headline }}</h1>
+    <p class="mono muted"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"F j, Y" }}</time> · {{ site_name }}</p>
+  </header>
+  {% if post.image %}
+  <figure class="article-figure">
+    <button type="button" data-lightbox="{{ post.image.url }}" aria-label="View full-size image"><img src="{{ post.image.url }}" alt="Image for this update" width="760" height="520"></button>
+  </figure>
+  {% endif %}
+  {% with rest=post.content|body_text %}{% if rest %}<div class="article-body">{{ rest|linebreaks }}</div>{% endif %}{% endwith %}
+
+  <div class="article-actions">
+    <button class="btn like-btn" type="button" id="like-btn" data-post-id="{{ post.id }}" aria-pressed="false">
+      <svg class="icon"><use href="#i-heart"/></svg><span class="like-label">Like</span> · <span class="like-count">{{ post.get_likes_count }}</span>
+    </button>
+    <a class="btn btn-ghost" href="#comments"><svg class="icon"><use href="#i-comment"/></svg> <span class="comment-count">{{ comments|length }}</span> comments</a>
+  </div>
+
+  <section class="comments" id="comments" aria-label="Comments">
+    <h2>Comments</h2>
+    <div id="comments-list-{{ post.id }}" style="display:grid;gap:16px">
+      {% for c in comments %}
+      <div class="comment"><div class="comment-head"><strong>{{ c.name }}</strong><time class="mono muted" datetime="{{ c.created_at|date:'c' }}">{{ c.created_at|date:"M j, Y" }}</time></div><p>{{ c.comment }}</p></div>
+      {% empty %}
+      <p class="muted" id="no-comments">No comments yet. Be the first.</p>
+      {% endfor %}
+    </div>
+    <form class="form" id="comment-form" data-post-id="{{ post.id }}" style="margin-top:8px">
+      <div class="form-row">
+        <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" maxlength="100" required></div>
+        <div class="field"><label for="c-email">Email <span class="muted">(optional, not shown)</span></label><input id="c-email" name="email" type="email" autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="c-text">Comment</label><textarea id="c-text" name="comment" maxlength="2000" required style="min-height:100px"></textarea></div>
+      <div><button class="btn btn-primary" type="submit">Post comment</button> <span class="form-note" id="comment-status" role="status"></span></div>
+    </form>
+  </section>
+
+  {% if more_posts %}
+  <section class="more-posts" aria-label="More updates">
+    <p class="section-index" style="margin-bottom:8px">More updates</p>
+    <ol class="feed">
+      {% for p in more_posts %}
+      <li class="feed-item"><a class="feed-link" href="{% url 'post_detail' p.id %}">
+        <div class="feed-thumb">{% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy" width="264" height="198">{% else %}<svg class="icon" style="width:28px;height:28px"><use href="#i-image"/></svg>{% endif %}</div>
+        <div><p class="feed-meta"><time datetime="{{ p.created_at|date:'c' }}">{{ p.created_at|date:"M j, Y" }}</time></p><h2>{{ p.content|headline }}</h2></div>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  <div style="height:clamp(48px,8vw,96px)"></div>
+</article>
+
+<dialog class="sheet" id="like-dialog" aria-labelledby="like-title">
+  <form method="dialog" id="like-form">
+    <div class="sheet-head"><h2 id="like-title">Like this update</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="field"><label for="like-name">Your name</label><input id="like-name" maxlength="100" autocomplete="name" required></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="ok">Like</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog class="lightbox" id="lightbox" aria-label="Image preview">
+  <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+  <img alt="Full-size image">
+</dialog>
+{% endblock %}
