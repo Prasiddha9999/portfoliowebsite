@@ -14,6 +14,11 @@ from main.models import About, Education, Experience, Expertise, PersonalInfo, P
 
 BIO = (
     "Software engineer building backend services, data pipelines and AI automation. "
+    "Currently at PortPro, building AI agents for billing and document automation, alongside port and terminal "
+    "tracking and EDI integrations for logistics teams."
+)
+BIO_V1 = (
+    "Software engineer building backend services, data pipelines and AI automation. "
     "Currently at PortPro, working on port and terminal tracking, EDI integrations and workflow agents for logistics teams."
 )
 OLD_BIO = (
@@ -23,10 +28,20 @@ OLD_BIO = (
     "deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, "
     "and impactful systems, with strong problem-solving, adaptability, and continuous learning."
 )
-ABOUT = (
+PORTPRO_ABOUT = (
+    "I'm a software engineer working across backend services, data pipelines and AI automation. At PortPro I build AI "
+    "agents for billing and document workflows: an agreement agent that reads a customer's billing agreement or SOP and "
+    "generates the rules, tariffs and scripts that add charges to loads automatically, document rules with automated "
+    "validation, and MCP tools that let agents take actions across the TMS. I also work on the port and terminal tracking "
+    "platform (Node.js and Express services on MongoDB, EDI mappings with Orderful), build workflow agents with the "
+    "Google AI SDK and n8n, and fix bugs across the PortPro platform.\n\n"
+)
+PORTPRO_ABOUT_V1 = (
     "I'm a software engineer working across backend services, data pipelines and AI automation. At PortPro I build and "
     "maintain the systems behind port and terminal tracking: Node.js and Express services on MongoDB, EDI mappings with "
     "Orderful, and workflow agents built with the Google AI SDK and n8n.\n\n"
+)
+ABOUT = PORTPRO_ABOUT + (
     "Before PortPro I spent three years freelancing on backend and full-stack projects in Python, Django, Node.js and "
     "Express: REST APIs, SQL and NoSQL data models, ETL workflows on Spark and Hive, and machine-learning models taken "
     "from notebook to production.\n\n"
@@ -34,25 +49,29 @@ ABOUT = (
     "Science from the University of Wolverhampton and completed an MSc in Computer Science at Sharda University in 2025."
 )
 # Earlier wording of ABOUT, so sites that already ran this command get the MSc update.
-ABOUT_V1 = ABOUT.replace("completed an MSc in Computer Science at Sharda University in 2025.", "I'm studying for an MSc in Computer Science at Sharda University.")
+ABOUT_V2 = ABOUT.replace(PORTPRO_ABOUT, PORTPRO_ABOUT_V1)
+ABOUT_V1 = ABOUT_V2.replace("completed an MSc in Computer Science at Sharda University in 2025.", "I'm studying for an MSc in Computer Science at Sharda University.")
 TITLE = "Software Engineer · Backend, Data & AI"
 OLD_TITLE = "Software Engineer | Data Science | Analytics"
 
 # (model, lookup, field, old values, new value)
 CHANGES = [
     (PersonalInfo, {}, "title", [OLD_TITLE], TITLE),
-    (PersonalInfo, {}, "bio", [OLD_BIO], BIO),
+    (PersonalInfo, {}, "bio", [OLD_BIO, BIO_V1], BIO),
     (SiteConfiguration, {}, "hero_title", ["Hi, I'm Prasiddha Regmi"], "I build backend systems, data pipelines and AI automation."),
     (SiteConfiguration, {}, "hero_subtitle", [OLD_TITLE], TITLE),
     (SiteConfiguration, {}, "hero_description", [
         "I create innovative web solutions using cutting-edge technologies. Let's build something amazing together!",
         "I create innovative web solutions using cutting-edge technologies.",
-    ], "Software engineer at PortPro, working on port and terminal tracking, EDI integrations and AI agents for logistics "
-       "operations. Before that, three years of freelance backend, full-stack and data work with Python, Django and Node.js."),
-    (SiteConfiguration, {}, "site_description", [OLD_BIO], BIO),
-    (SiteConfiguration, {}, "footer_text", [OLD_BIO], BIO),
+        "Software engineer at PortPro, working on port and terminal tracking, EDI integrations and AI agents for logistics "
+        "operations. Before that, three years of freelance backend, full-stack and data work with Python, Django and Node.js.",
+    ], "Software engineer at PortPro, building AI agents for billing and document automation, plus port and terminal "
+       "tracking and EDI integrations. Before that, three years of freelance backend, full-stack and data work with "
+       "Python, Django and Node.js."),
+    (SiteConfiguration, {}, "site_description", [OLD_BIO, BIO_V1], BIO),
+    (SiteConfiguration, {}, "footer_text", [OLD_BIO, BIO_V1], BIO),
     (About, {}, "title", ["Who am I ?", "Who am I?"], "Backend and data engineering, end to end."),
-    (About, {}, "description", [OLD_BIO, ABOUT_V1], ABOUT),
+    (About, {}, "description", [OLD_BIO, ABOUT_V1, ABOUT_V2], ABOUT),
     (Expertise, {"text": "Python Expert"}, "text", ["Python Expert"], "Backend services"),
     (Expertise, {"text": "MernStack Devloper"}, "text", ["MernStack Devloper"], "Data pipelines"),
     (Expertise, {"text": "Django Specialist"}, "text", ["Django Specialist"], "AI agents & automation"),
@@ -65,9 +84,16 @@ CHANGES = [
         "Architected and optimized a port & terminal tracking platform using Node.js, Express, and MongoDB, implemented high-reliability data pipelines, automated EDI mapping with Orderful, and contributed to scalable frontend enhancements.\n"
         "Designed backend automation agents using the Google AI SDK and n8n, enabling dynamic rule-creation, intelligent workflow orchestration, and autonomous decision logic across logistics operations.\n"
         "Assisted with data analysis and predictive modeling initiatives to enhance container visibility, improve appointment accuracy, and significantly elevate operational efficiency across teams.",
-    ], "Build and optimise the port and terminal tracking platform (Node.js, Express, MongoDB), including high-reliability data pipelines and automated EDI mapping with Orderful.\n"
-       "Design backend automation agents with the Google AI SDK and n8n for rule creation, workflow orchestration and automated decisions in logistics operations.\n"
-       "Support data analysis and predictive modelling that improves container visibility and appointment accuracy."),
+        "Build and optimise the port and terminal tracking platform (Node.js, Express, MongoDB), including high-reliability data pipelines and automated EDI mapping with Orderful.\n"
+        "Design backend automation agents with the Google AI SDK and n8n for rule creation, workflow orchestration and automated decisions in logistics operations.\n"
+        "Support data analysis and predictive modelling that improves container visibility and appointment accuracy.",
+    ], "Build a billing agreement agent that reads customer agreements and SOPs, then generates the charge rules, tariffs and scripts that add charges to loads automatically.\n"
+       "Create document rules and an agent that validates load documents automatically.\n"
+       "Build MCP tools that let AI agents take actions across the PortPro TMS.\n"
+       "Build and optimise the port and terminal tracking platform (Node.js, Express, MongoDB), including high-reliability data pipelines and automated EDI mapping with Orderful.\n"
+       "Design workflow agents with the Google AI SDK and n8n for rule creation and automated decisions in logistics operations.\n"
+       "Support data analysis and predictive modelling that improves container visibility and appointment accuracy.\n"
+       "Fix bugs across the PortPro platform."),
     (Experience, {"title": "Software Engineer (Intern)", "company": "PortPro"}, "period", ["Aug 2025 - Nov 2025"], "Aug 2025 – Nov 2025"),
     (Experience, {"title": "Software Engineer (Intern)", "company": "PortPro"}, "responsibilities", [
         "Enhanced a port & terminal tracking system using Node.js, Express, and MongoDB, built web scrapers, mapped EDI data with Orderful, and supported frontend updates.\n"
