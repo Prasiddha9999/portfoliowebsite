@@ -186,11 +186,72 @@
     };
     const scroll = () => { log.scrollTop = log.scrollHeight; };
     const bubble = (who) => { const b = el('div', `bubble ${who}`); log.appendChild(b); scroll(); return b; };
+    // Phones get a full-screen chat that only the close button dismisses.
+    const phone = window.matchMedia('(max-width: 640px)');
+    const FAB_KEY = 'chatFabPos';
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+    const placeFab = (x, y) => {
+      const w = chatBtn.offsetWidth, h = chatBtn.offsetHeight;
+      x = clamp(x, 8, window.innerWidth - w - 8);
+      y = clamp(y, 8, window.innerHeight - h - 8);
+      Object.assign(chatBtn.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' });
+      return { x, y };
+    };
+    const placePanel = () => {
+      if (chatPanel.hidden) return;
+      if (phone.matches) { chatPanel.removeAttribute('style'); return; }
+      const r = chatBtn.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight, gap = 10;
+      const st = { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto' };
+      if (r.left + r.width / 2 > vw / 2) st.right = `${Math.max(12, vw - r.right)}px`; else st.left = `${Math.max(12, r.left)}px`;
+      const above = r.top + r.height / 2 > vh / 2;
+      const room = (above ? r.top : vh - r.bottom) - gap - 12;
+      if (above) st.bottom = `${vh - r.top + gap}px`; else st.top = `${r.bottom + gap}px`;
+      st.height = `${Math.max(260, Math.min(580, room))}px`;
+      Object.assign(chatPanel.style, st);
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAB_KEY) || 'null');
+      if (saved && typeof saved.x === 'number') placeFab(saved.x * window.innerWidth, saved.y * window.innerHeight);
+    } catch { /* storage unavailable: keep the default corner */ }
     const setOpen = (open) => {
       chatPanel.hidden = !open;
       chatBtn.setAttribute('aria-expanded', String(open));
-      if (open) input.focus();
+      document.documentElement.classList.toggle('chat-open', open);
+      if (open) { placePanel(); if (!phone.matches) input.focus(); }
     };
+    // Drag the button anywhere; a move under 6px still counts as a click.
+    let drag = null, suppressClick = false;
+    chatBtn.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const r = chatBtn.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+      chatBtn.setPointerCapture(e.pointerId);
+    });
+    chatBtn.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+      if (!drag.moved) { drag.moved = true; chatBtn.classList.add('dragging'); }
+      placeFab(e.clientX - drag.dx, e.clientY - drag.dy);
+      placePanel();
+    });
+    const endDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 0);
+        chatBtn.classList.remove('dragging');
+        const r = chatBtn.getBoundingClientRect();
+        try { localStorage.setItem(FAB_KEY, JSON.stringify({ x: r.left / window.innerWidth, y: r.top / window.innerHeight })); } catch { /* ignore */ }
+      }
+      drag = null;
+    };
+    chatBtn.addEventListener('pointerup', endDrag);
+    chatBtn.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', () => {
+      if (chatBtn.style.left) { const r = chatBtn.getBoundingClientRect(); placeFab(r.left, r.top); }
+      placePanel();
+    });
     const ask = async (message) => {
       if (!message || send.disabled) return;
       if (suggest) suggest.remove();
@@ -217,9 +278,9 @@
       send.disabled = false;
       input.focus();
     };
-    chatBtn.addEventListener('click', () => setOpen(chatPanel.hidden));
+    chatBtn.addEventListener('click', () => { if (suppressClick) { suppressClick = false; return; } setOpen(chatPanel.hidden); });
     $('#chat-close-btn').addEventListener('click', () => setOpen(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chatPanel.hidden) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chatPanel.hidden && !phone.matches) setOpen(false); });
     if (suggest) suggest.addEventListener('click', (e) => { const q = e.target.closest('button')?.dataset.q; if (q) ask(q); });
     form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value.trim()); });
   }
