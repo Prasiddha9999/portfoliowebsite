@@ -1,0 +1,11 @@
+# cPanel runs these tasks after each pull. It copies code into the live app folder,
+# never touching .env, the database, uploaded media or the virtualenv.
+# Replace 3.11 with your Python version (cPanel → Setup Python App).
+---
+deployment:
+  tasks:
+    - export LIVE=/home/regmipra/Portfolio
+    - export VENV=/home/regmipra/virtualenv/Portfolio/3.11/bin/activate
+    - /usr/bin/rsync -a --exclude=.git --exclude=.github --exclude=.cpanel.yml --exclude=.env --exclude=db.sqlite3 --exclude=media/ --exclude=venv/ --exclude=staticfiles/ --exclude=tmp/ --exclude='*.log' ./ $LIVE/
+    - cd $LIVE && . $VENV && pip install -q -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
+    - mkdir -p $LIVE/tmp && touch $LIVE/tmp/restart.txt
