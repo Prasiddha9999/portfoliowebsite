@@ -1,89 +1,75 @@
-# Prasiddha Regmi - Portfolio Website
+# Portfolio Website
 
-A personal portfolio website built with HTML, CSS, JavaScript, and Bootstrap, designed to be easily converted to a Django project in the future.
+Personal portfolio site of Prasiddha Regmi, built with Django. Content (projects, experience, skills, posts) is managed from the Django admin, and the site includes a Gemini-powered chat assistant and a weather widget.
 
-## Features
+Live: https://regmicode.com
 
-- Responsive design using Bootstrap 5
-- Engaging animations with AOS (Animate On Scroll) library
-- Dynamic typing effect with Typed.js
-- Interactive project showcase
-- Contact form
-- Timeline for experience and education
-- Skills visualization
-- Mobile-friendly layout
+## Requirements
 
-## Project Structure
+- Python 3.11 (the server runs 3.11, and 3.12 also works)
+- No database server: local development uses SQLite
 
-```
-Portfolio/
-│
-├── index.html              # Main HTML file
-├── views.py                # Django-like views (for future implementation)
-├── README.md               # Project documentation
-│
-├── static/                 # Static files
-│   ├── css/
-│   │   └── style.css       # Custom CSS styles
-│   │
-│   ├── js/
-│   │   └── main.js         # Custom JavaScript
-│   │
-│   └── img/                # Images
-│       └── projects/       # Project images
-│
-└── templates/              # For future Django implementation
-```
+## Local setup
 
-## Technologies Used
+The settings package is `Portfolio/` with a capital P. On macOS the filesystem is case-insensitive, so a checkout that ever had a lowercase `portfolio/` folder can break imports. Clone into a fresh folder.
 
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap 5
-- Font Awesome
-- AOS Animation Library
-- Typed.js
+1. Clone and enter the repo:
+   ```bash
+   git clone https://github.com/Prasiddha9999/portfoliowebsite.git
+   cd portfoliowebsite
+   ```
+2. Create a virtual environment and install dependencies:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. Create your `.env` and fill it in:
+   ```bash
+   cp .env.example .env
+   ```
+   Generate a value for `SECRETS_ENCRYPTION_KEY` with:
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+   Set `DJANGO_DEBUG=1` for local development.
+4. Create the database and an admin user:
+   ```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+5. Optional: load sample content:
+   ```bash
+   python manage.py populate_dynamic_data
+   python manage.py populate_data
+   python manage.py populate_interests
+   ```
+6. Run the server:
+   ```bash
+   python manage.py runserver
+   ```
+   Open http://127.0.0.1:8000 and the admin at http://127.0.0.1:8000/admin/.
 
-## Future Enhancements
+### API keys
 
-This project is designed to be easily converted to a Django web application. The structure is already set up to facilitate this transition:
+The chat assistant needs `GOOGLE_API_KEY` and the weather widget needs `OPENWEATHER_API_KEY`. Add them in Admin → Site secrets → API secrets, where they are stored encrypted with `SECRETS_ENCRYPTION_KEY`. If a key is not stored there, the code falls back to the environment variable of the same name. The site runs without them, and only those two features stop working.
 
-1. Create a Django project
-2. Move the HTML file to the templates directory
-3. Set up static files properly
-4. Implement the views.py file
-5. Configure URLs
-6. Add a database for dynamic content
+## Environment variables
 
-## How to Run
+| Name | Required | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Required | Django secret key. Startup fails without it. |
+| `DJANGO_DEBUG` | Optional | `1` turns on debug mode. Any other value, or unset, means off. |
+| `SECRETS_ENCRYPTION_KEY` | Required to use API secrets | Fernet key that encrypts and decrypts the API secrets stored in the admin. |
+| `GOOGLE_API_KEY` | Optional | Fallback Gemini key for the chat assistant when none is stored in the admin. |
+| `GEMINI_API_KEY` | Optional | Alternative name for the Gemini key, checked after `GOOGLE_API_KEY`. |
+| `OPENWEATHER_API_KEY` | Optional | Fallback OpenWeatherMap key for the weather widget. |
+| `DEBUG` | Optional | `true` prints a traceback if the agent-data update at startup fails. |
 
-Since this is currently a static website, you can simply open the `index.html` file in your web browser to view the portfolio.
+## Deploy
 
-## Converting to Django
+Open a PR into `main`. To release, merge `main` → `production` with a merge commit. GitHub Actions deploys to the cPanel server automatically. Secrets live only in the server's `.env` and are never committed.
 
-To convert this to a Django project:
+## Contributing
 
-1. Install Django: `pip install django`
-2. Create a new Django project: `django-admin startproject portfolio`
-3. Create a new app: `python manage.py startapp main`
-4. Move the HTML file to the templates directory
-5. Configure static files in settings.py
-6. Implement the views from views.py
-7. Set up URLs in urls.py
-8. Run the Django development server: `python manage.py runserver`
-
-## Credits
-
-- Bootstrap: https://getbootstrap.com/
-- Font Awesome: https://fontawesome.com/
-- AOS Library: https://michalsnik.github.io/aos/
-- Typed.js: https://github.com/mattboldt/typed.js/
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## Contact
-
-Prasiddha Regmi - regmisailesh9999@gmail.com
+Fork the repo, create a branch, and open a PR into `main`. Only the owner merges.
