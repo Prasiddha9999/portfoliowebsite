@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'main.apps.MainConfig',  # Your app
+    'site_secrets',
 ]
 
 MIDDLEWARE = [

@@ -16,6 +16,7 @@ from .models import (
     Post, PostComment, PostLike
 )
 from .nepali_date_converter import NepaliDateConverter
+from site_secrets.store import get_secret
 
 @csrf_exempt
 def index(request):
@@ -696,7 +697,7 @@ def weather_api(request):
     try:
         # Using OpenWeatherMap API (free tier)
         # You can get a free API key from https://openweathermap.org/api
-        api_key = getattr(settings, 'OPENWEATHER_API_KEY', None)
+        api_key = get_secret('OPENWEATHER_API_KEY', default=getattr(settings, 'OPENWEATHER_API_KEY', None))
         
         if not api_key:
             # Fallback: Use a free weather API that doesn't require key
@@ -880,7 +881,7 @@ def chat_api(request):
             import os
             
             # Get API key from environment or use default
-            api_key = os.environ.get('GOOGLE_API_KEY') or os.environ.get('GEMINI_API_KEY')
+            api_key = get_secret('GOOGLE_API_KEY') or get_secret('GEMINI_API_KEY')
             if not api_key:
                 # Try to get from Django settings
                 from django.conf import settings
