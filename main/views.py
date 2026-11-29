@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django.views.static import serve
 import json
+import re
 from urllib.parse import quote
 from datetime import datetime
 from .models import (
@@ -941,84 +942,95 @@ def portfolio_data_api(request):
             'message': str(e)
         }, status=500)
 
+_GREETING_RE = re.compile(r"^\s*(hi+|hello+|hey+|hiya|namaste|namaskar|yo|good (morning|afternoon|evening))\b[\s!.?]*$", re.I)
+_CONTACT_RE = re.compile(r"\b(contact|reach|email|e-mail|mail you|phone|number|call you|linkedin|github|hire|get in touch)\b", re.I)
+_FALLBACK_MODEL = 'gemini-2.5-flash-lite'
+_genai_clients = {}
+
+
+def _contact_lines():
+    info = PersonalInfo.objects.filter(is_active=True).first()
+    if not info:
+        return []
+    lines = [f"- Email: {info.email}"]
+    if info.phone:
+        lines.append(f"- Phone: {info.phone}")
+    if info.linkedin_url:
+        lines.append(f"- LinkedIn: {info.linkedin_url}")
+    if info.github_url:
+        lines.append(f"- GitHub: {info.github_url}")
+    return lines
+
+
+def _instant_reply(message):
+    if _GREETING_RE.match(message):
+        return "Hi! I'm Prasiddha's assistant. Ask me about my work, projects, stack, or how to reach me."
+    if _CONTACT_RE.search(message) and len(message) <= 80:
+        lines = _contact_lines()
+        if lines:
+            return "Here's how to reach me:\n" + "\n".join(lines)
+    return None
+
+
+def _clean_history(raw):
+    history = []
+    if isinstance(raw, list):
+        for turn in raw[-6:]:
+            if isinstance(turn, dict) and turn.get('role') in ('user', 'bot') and isinstance(turn.get('text'), str):
+                history.append({'role': turn['role'], 'text': turn['text'][:600]})
+    return history
+
+
+def _generate(api_key, model_name, prompt):
+    try:
+        from google import genai
+        from google.genai import types
+    except ImportError:
+        import google.generativeai as legacy
+        legacy.configure(api_key=api_key)
+        return legacy.GenerativeModel(model_name).generate_content(prompt).text
+    client = _genai_clients.get(api_key)
+    if client is None:
+        client = _genai_clients[api_key] = genai.Client(api_key=api_key)
+    config = types.GenerateContentConfig(max_output_tokens=700)
+    if 'flash' in model_name:
+        config.thinking_config = types.ThinkingConfig(thinking_budget=0)
+    return client.models.generate_content(model=model_name, contents=prompt, config=config).text
+
+
 @csrf_exempt
 @require_http_methods(["POST"])
 def chat_api(request):
-    """API endpoint to handle chat messages using MyPortfolioAgent"""
-    import json
-    import asyncio
-    import uuid
-    
+    """Answer a chat message: instant replies for greetings and contact, Gemini otherwise."""
     try:
         data = json.loads(request.body)
-        user_message = data.get('message', '').strip()
-        
-        if not user_message:
-            return JsonResponse({
-                'success': False,
-                'error': 'Message is required'
-            }, status=400)
-        
-        # Import agent - it has the prompt, we just need to get the full prompt with data
-        from myportfolioagent.agent import root_agent, get_agent_prompt
-        
-        # Get response using Gemini API directly
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'success': False, 'error': 'Invalid JSON data'}, status=400)
+    user_message = str(data.get('message', '')).strip()[:500]
+    if not user_message:
+        return JsonResponse({'success': False, 'error': 'Message is required'}, status=400)
+
+    instant = _instant_reply(user_message)
+    if instant:
+        return JsonResponse({'success': True, 'response': instant, 'source': 'instant'})
+
+    from myportfolioagent.agent import root_agent, get_agent_prompt
+    api_key = (get_secret('GOOGLE_API_KEY') or get_secret('GEMINI_API_KEY')
+               or getattr(settings, 'GOOGLE_API_KEY', None) or getattr(settings, 'GEMINI_API_KEY', None))
+    if not api_key:
+        return JsonResponse({'success': True, 'response': "The assistant isn't configured right now. You can reach me directly:\n" + "\n".join(_contact_lines())})
+
+    chat_config = ChatConfiguration.objects.filter(is_active=True).first()
+    primary = (chat_config.ai_model if chat_config and chat_config.ai_model else None) or getattr(root_agent, 'model', 'gemini-2.5-flash')
+    prompt = get_agent_prompt(user_message, history=_clean_history(data.get('history')))
+    for model_name in dict.fromkeys([primary, _FALLBACK_MODEL]):
         try:
-            import google.generativeai as genai
-            import os
-            
-            # Get API key from environment or use default
-            api_key = get_secret('GOOGLE_API_KEY') or get_secret('GEMINI_API_KEY')
-            if not api_key:
-                # Try to get from Django settings
-                from django.conf import settings
-                api_key = getattr(settings, 'GOOGLE_API_KEY', None) or getattr(settings, 'GEMINI_API_KEY', None)
-            
-            if api_key:
-                genai.configure(api_key=api_key)
-                
-                # Get model name from ChatConfiguration (database) or fallback to agent.py
-                chat_config = ChatConfiguration.objects.filter(is_active=True).first()
-                if chat_config and chat_config.ai_model:
-                    model_name = chat_config.ai_model
-                else:
-                    # Fallback to agent.py model
-                    model_name = root_agent.model if hasattr(root_agent, 'model') else 'gemini-2.5-flash-exp'
-                
-                # Get full prompt from agent.py (includes instruction + user message + portfolio data)
-                prompt = get_agent_prompt(user_message)
-                
-                # Use the model from database or fallback
-                model = genai.GenerativeModel(model_name)
-                response = model.generate_content(prompt)
-                agent_response = response.text.strip() if hasattr(response, 'text') else str(response)
-            else:
-                # No API key found - return error message
-                agent_response = "I apologize, but the API key is not configured. Please contact the administrator."
-                
-            if not agent_response or not agent_response.strip():
-                agent_response = "I apologize, but I couldn't generate a response. Please try again."
-        except Exception as e:
-            import traceback
-            error_details = traceback.format_exc()
-            agent_response = f"I apologize, but I encountered an error: {str(e)}. Please try again."
-            print(f"Agent error: {error_details}")
-        
-        return JsonResponse({
-            'success': True,
-            'response': agent_response
-        })
-        
-    except json.JSONDecodeError:
-        return JsonResponse({
-            'success': False,
-            'error': 'Invalid JSON data'
-        }, status=400)
-    except Exception as e:
-        return JsonResponse({
-            'success': False,
-            'error': f'Server error: {str(e)}'
-        }, status=500)
+            text = (_generate(api_key, model_name, prompt) or '').strip()
+            if text:
+                return JsonResponse({'success': True, 'response': text, 'source': model_name})
+        except Exception as exc:
+            print(f"Chat model {model_name} failed: {exc}")
+    return JsonResponse({'success': True, 'response': "I couldn't answer that just now. Please try again, or reach me directly:\n" + "\n".join(_contact_lines())})
 
 
 def get_client_ip(request):
