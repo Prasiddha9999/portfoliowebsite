@@ -944,7 +944,7 @@ def portfolio_data_api(request):
 
 _GREETING_RE = re.compile(r"^\s*(hi+|hello+|hey+|hiya|namaste|namaskar|yo|good (morning|afternoon|evening))\b[\s!.?]*$", re.I)
 _CONTACT_RE = re.compile(r"\b(contact|reach|email|e-mail|mail you|phone|number|call you|linkedin|github|hire|get in touch)\b", re.I)
-_FALLBACK_MODEL = 'gemini-2.5-flash-lite'
+_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
 _genai_clients = {}
 
 
@@ -991,9 +991,10 @@ def _generate(api_key, model_name, prompt):
         try:
             client = _genai_clients.get(api_key)
             if client is None:
-                client = _genai_clients[api_key] = genai.Client(api_key=api_key)
+                client = _genai_clients[api_key] = genai.Client(
+                    api_key=api_key, http_options=types.HttpOptions(api_version='v1beta'))
             config = types.GenerateContentConfig(max_output_tokens=700)
-            if 'flash' in model_name:
+            if model_name.startswith('gemini-2.5') and 'flash' in model_name:
                 config.thinking_config = types.ThinkingConfig(thinking_budget=0)
             return client.models.generate_content(model=model_name, contents=prompt, config=config).text
         except Exception as exc:
