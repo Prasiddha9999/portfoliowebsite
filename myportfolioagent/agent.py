@@ -17,7 +17,7 @@ PORTFOLIO_DATA = {
     "personal_info": {
         "name": "Prasiddha Regmi",
         "title": "Software Engineer · Backend, Data & AI",
-        "bio": "Software engineer building backend services, data pipelines and AI automation. Currently at PortPro, working on port and terminal tracking, EDI integrations and workflow agents for logistics teams.",
+        "bio": "Software engineer building backend services, data pipelines and AI automation. Currently at PortPro, building AI agents for billing and document automation, alongside port and terminal tracking and EDI integrations for logistics teams.",
         "email": "regmisailesh9999@gmail.com",
         "phone": "+977-9863144095",
         "location": "Dhapasi, Kathmandu",
@@ -27,7 +27,7 @@ PORTFOLIO_DATA = {
     },
     "about": {
         "title": "Backend and data engineering, end to end.",
-        "description": "I'm a software engineer working across backend services, data pipelines and AI automation. At PortPro I build and maintain the systems behind port and terminal tracking: Node.js and Express services on MongoDB, EDI mappings with Orderful, and workflow agents built with the Google AI SDK and n8n.\n\nBefore PortPro I spent three years freelancing on backend and full-stack projects in Python, Django, Node.js and Express: REST APIs, SQL and NoSQL data models, ETL workflows on Spark and Hive, and machine-learning models taken from notebook to production.\n\nI care about systems that are clean, reliable and easy to operate. I hold a first-class BSc (Hons) in Computer Science from the University of Wolverhampton and completed an MSc in Computer Science at Sharda University in 2025."
+        "description": "I'm a software engineer working across backend services, data pipelines and AI automation. At PortPro I build AI agents for billing and document workflows: an agreement agent that reads a customer's billing agreement or SOP and generates the rules, tariffs and scripts that add charges to loads automatically, document rules with automated validation, and MCP tools that let agents take actions across the TMS. I also work on the port and terminal tracking platform (Node.js and Express services on MongoDB, EDI mappings with Orderful), build workflow agents with the Google AI SDK and n8n, and fix bugs across the PortPro platform.\n\nBefore PortPro I spent three years freelancing on backend and full-stack projects in Python, Django, Node.js and Express: REST APIs, SQL and NoSQL data models, ETL workflows on Spark and Hive, and machine-learning models taken from notebook to production.\n\nI care about systems that are clean, reliable and easy to operate. I hold a first-class BSc (Hons) in Computer Science from the University of Wolverhampton and completed an MSc in Computer Science at Sharda University in 2025."
     },
     "skills": {
         "technical": [
