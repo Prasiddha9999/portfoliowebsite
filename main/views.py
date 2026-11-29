@@ -541,31 +541,30 @@ def scrape_hamro_patro_horoscope():
 def get_horoscope_by_sign(sign):
     """Get horoscope for a specific zodiac sign"""
     import requests
-    from bs4 import BeautifulSoup
+    import re
+    import json as _json
     from datetime import datetime
     import random
-    
+
     try:
-        # Normalize sign
         sign = sign.lower().strip()
-        
-        # Zodiac signs mapping (English to Nepali name and URL slug)
+
+        # English -> Hamro Patro slug (slugs changed: sinha->singha, brishchik->brischik)
         zodiac_mapping = {
-            'aries': {'nepali': 'मेष', 'url_slug': 'Mesh', 'nepali_slug': 'mesh'},
-            'taurus': {'nepali': 'वृषभ', 'url_slug': 'Brish', 'nepali_slug': 'brish'},
-            'gemini': {'nepali': 'मिथुन', 'url_slug': 'Mithun', 'nepali_slug': 'mithun'},
-            'cancer': {'nepali': 'कर्कट', 'url_slug': 'Karkat', 'nepali_slug': 'karkat'},
-            'leo': {'nepali': 'सिंह', 'url_slug': 'Sinha', 'nepali_slug': 'sinha'},
-            'virgo': {'nepali': 'कन्या', 'url_slug': 'Kanya', 'nepali_slug': 'kanya'},
-            'libra': {'nepali': 'तुला', 'url_slug': 'Tula', 'nepali_slug': 'tula'},
-            'scorpio': {'nepali': 'वृश्चिक', 'url_slug': 'Brishchik', 'nepali_slug': 'brishchik'},
-            'sagittarius': {'nepali': 'धनु', 'url_slug': 'Dhanu', 'nepali_slug': 'dhanu'},
-            'capricorn': {'nepali': 'मकर', 'url_slug': 'Makar', 'nepali_slug': 'makar'},
-            'aquarius': {'nepali': 'कुम्भ', 'url_slug': 'Kumbha', 'nepali_slug': 'kumbha'},
-            'pisces': {'nepali': 'मीन', 'url_slug': 'Meen', 'nepali_slug': 'meen'}
+            'aries': {'nepali': 'मेष', 'nepali_slug': 'mesh'},
+            'taurus': {'nepali': 'वृषभ', 'nepali_slug': 'brish'},
+            'gemini': {'nepali': 'मिथुन', 'nepali_slug': 'mithun'},
+            'cancer': {'nepali': 'कर्कट', 'nepali_slug': 'karkat'},
+            'leo': {'nepali': 'सिंह', 'nepali_slug': 'singha'},
+            'virgo': {'nepali': 'कन्या', 'nepali_slug': 'kanya'},
+            'libra': {'nepali': 'तुला', 'nepali_slug': 'tula'},
+            'scorpio': {'nepali': 'वृश्चिक', 'nepali_slug': 'brischik'},
+            'sagittarius': {'nepali': 'धनु', 'nepali_slug': 'dhanu'},
+            'capricorn': {'nepali': 'मकर', 'nepali_slug': 'makar'},
+            'aquarius': {'nepali': 'कुम्भ', 'nepali_slug': 'kumbha'},
+            'pisces': {'nepali': 'मीन', 'nepali_slug': 'meen'},
         }
-        
-        # Check if sign is valid
+
         if sign not in zodiac_mapping:
             return {
                 'success': False,
@@ -574,31 +573,22 @@ def get_horoscope_by_sign(sign):
                 'source': 'Hamro Patro',
                 'scraped_at': datetime.now().isoformat()
             }
-        
+
         sign_info = zodiac_mapping[sign]
         nepali_name = sign_info['nepali']
-        url_slug = sign_info['url_slug']
+        target_slug = sign_info['nepali_slug']
         base_url = "https://www.hamropatro.com"
-        
-        # Try the daily rashifal page first (where all signs are listed)
         url = f"{base_url}/rashifal"
-        
-        # Add headers to mimic browser request
+
         headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.5',
-            'Accept-Encoding': 'gzip, deflate',
-            'Connection': 'keep-alive',
-            'Upgrade-Insecure-Requests': '1',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9,ne;q=0.8',
         }
-        
+
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
-        
-        soup = BeautifulSoup(response.content, 'html.parser')
-        
-        # Extract horoscope data
+
         horoscope_data = {
             'sign': sign,
             'nepali_sign': nepali_name,
@@ -612,112 +602,35 @@ def get_horoscope_by_sign(sign):
             'link': url,
             'scraped_at': datetime.now().isoformat()
         }
-        
-        # Find the rashifal container
-        rashifal_div = soup.find('div', id='rashifal')
-        if not rashifal_div:
-            # Try alternative: look for links with rashifal/daily/ in href
-            all_links = soup.find_all('a', href=True)
-            target_link = None
-            for link in all_links:
-                href = link.get('href', '')
-                if f'rashifal/daily/{url_slug}' in href or f'rashifal/daily/{url_slug.lower()}' in href:
-                    target_link = link
-                    break
-            
-            if target_link:
-                # Find the item div inside this link
-                item_div = target_link.find('div', class_='item')
-                if item_div:
-                    # Find the desc div
-                    desc_div = item_div.find('div', class_='desc')
-                    if desc_div:
-                        # Find the paragraph inside desc
-                        p_tag = desc_div.find('p')
-                        if p_tag:
-                            horoscope_data['description'] = p_tag.get_text(strip=True)
-                        
-                        # Find image
-                        img_tag = item_div.find('img')
-                        if img_tag:
-                            img_src = img_tag.get('src', '')
-                            if img_src:
-                                if img_src.startswith('/'):
-                                    img_src = f"{base_url}{img_src}"
-                                elif not img_src.startswith('http'):
-                                    img_src = f"{base_url}/{img_src}"
-                                horoscope_data['image'] = img_src
-        else:
-            # Look for links with the specific sign in the rashifal div
-            links = rashifal_div.find_all('a', href=True)
-            target_link = None
-            
-            for link in links:
-                href = link.get('href', '')
-                # Check if this link is for our sign
-                if f'rashifal/daily/{url_slug}' in href or f'rashifal/daily/{url_slug.lower()}' in href or f'/{sign_info["nepali_slug"]}' in href:
-                    target_link = link
-                    break
-                # Also check by Nepali name in h3
-                h3_tag = link.find('h3')
-                if h3_tag and nepali_name in h3_tag.get_text():
-                    target_link = link
-                    break
-            
-            if target_link:
-                # Find the item div inside this link
-                item_div = target_link.find('div', class_='item')
-                if item_div:
-                    # Find the desc div
-                    desc_div = item_div.find('div', class_='desc')
-                    if desc_div:
-                        # Find the paragraph inside desc
-                        p_tag = desc_div.find('p')
-                        if p_tag:
-                            horoscope_data['description'] = p_tag.get_text(strip=True)
-                        
-                        # Find image
-                        img_tag = item_div.find('img')
-                        if img_tag:
-                            img_src = img_tag.get('src', '')
-                            if img_src:
-                                if img_src.startswith('/'):
-                                    img_src = f"{base_url}{img_src}"
-                                elif not img_src.startswith('http'):
-                                    img_src = f"{base_url}/{img_src}"
-                                horoscope_data['image'] = img_src
-        
-        # If still no description, try alternative: look for h3 with Nepali name and get next desc
-        if not horoscope_data['description']:
-            all_h3 = soup.find_all('h3')
-            for h3 in all_h3:
-                if nepali_name in h3.get_text():
-                    # Find parent item div
-                    item_div = h3.find_parent('div', class_='item')
-                    if item_div:
-                        desc_div = item_div.find('div', class_='desc')
-                        if desc_div:
-                            p_tag = desc_div.find('p')
-                            if p_tag:
-                                horoscope_data['description'] = p_tag.get_text(strip=True)
-                            
-                            # Find image
-                            img_tag = item_div.find('img')
-                            if img_tag:
-                                img_src = img_tag.get('src', '')
-                                if img_src:
-                                    if img_src.startswith('/'):
-                                        img_src = f"{base_url}{img_src}"
-                                    elif not img_src.startswith('http'):
-                                        img_src = f"{base_url}/{img_src}"
-                                    horoscope_data['image'] = img_src
-                    break
-        
-        # Generate fallback data if scraping fails
+
+        # The page is client-rendered now. All 12 signs live in a JSON bootstrap
+        # blob: <script id="hp-bootstrap">{... data.rashifal.signs[] ...}</script>
+        bootstrap_match = re.search(
+            r'<script[^>]+id=["\']hp-bootstrap["\'][^>]*>(.*?)</script>',
+            response.text, re.DOTALL
+        )
+        if bootstrap_match:
+            try:
+                bootstrap = _json.loads(bootstrap_match.group(1))
+            except ValueError:
+                bootstrap = {}
+
+            rashifal = (bootstrap.get('data') or {}).get('rashifal') or {}
+            entry = next(
+                (item for item in (rashifal.get('signs') or [])
+                 if str(item.get('slug', '')).lower() == target_slug),
+                None
+            )
+            if entry:
+                description = entry.get('descEn') or entry.get('descNp') or ''
+                description = description.replace('\u200b', '').replace('\xa0', ' ')
+                horoscope_data['description'] = re.sub(r'\s+', ' ', description).strip()
+                horoscope_data['nepali_sign'] = entry.get('np') or nepali_name
+                horoscope_data['link'] = f"{base_url}/rashifal/{target_slug}"
+
         if not horoscope_data['description']:
             horoscope_data['description'] = f"Today is auspicious for {sign.capitalize()} sign. Your day will be filled with positive energy."
-        
-        # Add fallback image if no image found
+
         if not horoscope_data['image']:
             zodiac_images = {
                 'aries': 'https://via.placeholder.com/120x120/ff6b6b/ffffff?text=♈',
@@ -734,27 +647,27 @@ def get_horoscope_by_sign(sign):
                 'pisces': 'https://via.placeholder.com/120x120/5f27cd/ffffff?text=♓'
             }
             horoscope_data['image'] = zodiac_images.get(sign, 'https://via.placeholder.com/120x120/17a2b8/ffffff?text=⭐')
-        
+
         # Generate random lucky elements (LEARNING PURPOSE ONLY - NOT FROM HAMRO PATRO)
         lucky_numbers = [1, 3, 7, 9, 11, 13, 17, 21, 25, 33, 37, 41, 45, 49, 51, 55, 59, 63, 67, 71, 75, 79, 83, 87, 91, 95, 99]
         lucky_colors = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Pink', 'Orange', 'Purple', 'Brown']
         lucky_times = ['6:00 AM', '9:00 AM', '12:00 PM', '3:00 PM', '6:00 PM', '9:00 PM']
         moods = ['Positive', 'Excited', 'Calm', 'Confident', 'Happy', 'Optimistic']
         compatibilities = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
-        
+
         horoscope_data['lucky_number'] = random.choice(lucky_numbers)
         horoscope_data['lucky_color'] = random.choice(lucky_colors)
         horoscope_data['lucky_time'] = random.choice(lucky_times)
         horoscope_data['mood'] = random.choice(moods)
         horoscope_data['compatibility'] = random.choice(compatibilities)
-        
+
         return {
             'success': True,
             'data': horoscope_data,
             'source': 'Hamro Patro',
             'scraped_at': horoscope_data['scraped_at']
         }
-        
+
     except Exception as e:
         return {
             'success': False,
@@ -763,6 +676,7 @@ def get_horoscope_by_sign(sign):
             'source': 'Hamro Patro',
             'scraped_at': datetime.now().isoformat()
         }
+
 
 @csrf_exempt
 @require_http_methods(["GET"])
