@@ -1,0 +1,36 @@
+{% extends "main/base.html" %}
+{% block content %}
+<header class="wrap page-head">
+  <p class="section-index">Work</p>
+  <h1>Everything I've built.</h1>
+  <p>Production web apps, machine-learning research, AI agents and embedded systems. Each entry links to the live product and source where available.</p>
+</header>
+<section class="wrap" style="padding-bottom:clamp(64px,9vw,120px)">
+  {% if categories|length > 1 %}
+  <div class="filters" role="group" aria-label="Filter by category">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All · {{ projects|length }}</button>
+    {% for c in categories %}<button class="chip" type="button" data-filter="{{ c|lower|cut:' ' }}" aria-pressed="false">{{ c }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <ol class="index-list" id="project-index">
+    {% for project in projects %}
+    <li class="index-row" data-category="{{ project.category|lower|cut:' ' }}">
+      <span class="index-num">{{ forloop.counter|stringformat:"02d" }}</span>
+      <div class="index-thumb"><img src="{{ project.image.url }}" alt="Screenshot of {{ project.title }}" loading="lazy" width="400" height="250"></div>
+      <div>
+        <p class="mono muted">{{ project.category }}</p>
+        <h2>{{ project.title }}</h2>
+        <p>{{ project.description }}</p>
+        {% if project.technologies %}<p class="stack">{% for t in project.get_technologies_list %}<span>{{ t }}</span>{% endfor %}</p>{% endif %}
+      </div>
+      <div class="index-links">
+        {% if project.demo_link %}<a class="link-arrow" href="{{ project.demo_link }}" target="_blank" rel="noopener">Live <svg class="icon"><use href="#i-arrow"/></svg></a>{% endif %}
+        {% if project.code_link %}<a class="link-arrow" href="{{ project.code_link }}" target="_blank" rel="noopener">Code <svg class="icon"><use href="#i-arrow"/></svg></a>{% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li class="empty-state">No projects published yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

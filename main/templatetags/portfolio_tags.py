@@ -50,3 +50,24 @@ def skill_color(skill_type):
         'tool': 'warning',
     }
     return colors.get(skill_type, 'secondary')
+
+
+@register.filter
+def headline(text, length=80):
+    """First line of a post, used as its title."""
+    first = (text or "").strip().splitlines()[0].strip() if (text or "").strip() else "Update"
+    return first if len(first) <= length else first[: length - 1].rstrip() + "…"
+
+
+@register.filter
+def excerpt(text):
+    """Post body without its first line, for list previews."""
+    lines = (text or "").strip().splitlines()
+    return " ".join(l.strip() for l in lines[1:] if l.strip())
+
+
+@register.filter
+def body_text(text):
+    """Post body after its first line (the headline), keeping line breaks."""
+    lines = (text or "").strip().splitlines()
+    return "\n".join(lines[1:]).strip()
