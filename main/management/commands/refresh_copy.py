@@ -31,8 +31,10 @@ ABOUT = (
     "Express: REST APIs, SQL and NoSQL data models, ETL workflows on Spark and Hive, and machine-learning models taken "
     "from notebook to production.\n\n"
     "I care about systems that are clean, reliable and easy to operate. I hold a first-class BSc (Hons) in Computer "
-    "Science from the University of Wolverhampton and I'm studying for an MSc in Computer Science at Sharda University."
+    "Science from the University of Wolverhampton and completed an MSc in Computer Science at Sharda University in 2025."
 )
+# Earlier wording of ABOUT, so sites that already ran this command get the MSc update.
+ABOUT_V1 = ABOUT.replace("completed an MSc in Computer Science at Sharda University in 2025.", "I'm studying for an MSc in Computer Science at Sharda University.")
 TITLE = "Software Engineer · Backend, Data & AI"
 OLD_TITLE = "Software Engineer | Data Science | Analytics"
 
@@ -50,7 +52,7 @@ CHANGES = [
     (SiteConfiguration, {}, "site_description", [OLD_BIO], BIO),
     (SiteConfiguration, {}, "footer_text", [OLD_BIO], BIO),
     (About, {}, "title", ["Who am I ?", "Who am I?"], "Backend and data engineering, end to end."),
-    (About, {}, "description", [OLD_BIO], ABOUT),
+    (About, {}, "description", [OLD_BIO, ABOUT_V1], ABOUT),
     (Expertise, {"text": "Python Expert"}, "text", ["Python Expert"], "Backend services"),
     (Expertise, {"text": "MernStack Devloper"}, "text", ["MernStack Devloper"], "Data pipelines"),
     (Expertise, {"text": "Django Specialist"}, "text", ["Django Specialist"], "AI agents & automation"),
@@ -83,7 +85,8 @@ CHANGES = [
         "Assisted with network control, LAN/WAN, and Microsoft Office support.\nProvided customer service and troubleshooting assistance.",
     ], "Supported campus network operations (LAN/WAN) and Microsoft Office users.\nTroubleshot hardware and software issues for staff and students."),
     (Education, {"institution": "Sharda University"}, "degree", ["MSc-CS"], "MSc in Computer Science"),
-    (Education, {"institution": "Sharda University"}, "description", ["Master of Science in Computer Science"], "In progress."),
+    (Education, {"institution": "Sharda University"}, "description", ["Master of Science in Computer Science", "In progress."], "Completed in 2025."),
+    (Education, {"institution": "Sharda University"}, "period", ["2023 - Present", "2023 – Present"], "2023 – 2025"),
     (Education, {"institution__iexact": "University of Wolverhampton"}, "institution", ["University Of Wolverhampton"], "University of Wolverhampton"),
     (Education, {"institution__iexact": "University of Wolverhampton"}, "description", ["Got 1st class Honors Degree"], "First-class honours."),
 ]

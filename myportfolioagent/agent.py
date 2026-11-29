@@ -16,8 +16,8 @@ class Agent:
 PORTFOLIO_DATA = {
     "personal_info": {
         "name": "Prasiddha Regmi",
-        "title": "Software Engineer | Data Science | Analytics",
-        "bio": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning.",
+        "title": "Software Engineer · Backend, Data & AI",
+        "bio": "Software engineer building backend services, data pipelines and AI automation. Currently at PortPro, working on port and terminal tracking, EDI integrations and workflow agents for logistics teams.",
         "email": "regmisailesh9999@gmail.com",
         "phone": "+977-9863144095",
         "location": "Dhapasi, Kathmandu",
@@ -26,13 +26,13 @@ PORTFOLIO_DATA = {
         "github_url": "https://github.com/Prasiddha9999"
     },
     "about": {
-        "title": "Who am I ?",
-        "description": "Detail-oriented and passionate Full Stack Web & Data Engineer with 3+ years of freelance experience in backend development, data pipelines, and scalable applications. Skilled in Python, Node.js, Express, Django, REST APIs, SQL/NoSQL, and experienced with big data tools such as Spark and Hive. Adept at building efficient ETL workflows, deploying machine learning models, and creating end-to-end web solutions. Committed to delivering clean, reliable, and impactful systems, with strong problem-solving, adaptability, and continuous learning."
+        "title": "Backend and data engineering, end to end.",
+        "description": "I'm a software engineer working across backend services, data pipelines and AI automation. At PortPro I build and maintain the systems behind port and terminal tracking: Node.js and Express services on MongoDB, EDI mappings with Orderful, and workflow agents built with the Google AI SDK and n8n.\n\nBefore PortPro I spent three years freelancing on backend and full-stack projects in Python, Django, Node.js and Express: REST APIs, SQL and NoSQL data models, ETL workflows on Spark and Hive, and machine-learning models taken from notebook to production.\n\nI care about systems that are clean, reliable and easy to operate. I hold a first-class BSc (Hons) in Computer Science from the University of Wolverhampton and completed an MSc in Computer Science at Sharda University in 2025."
     },
     "skills": {
         "technical": [
             {
-                "name": "N8N",
+                "name": "n8n",
                 "proficiency": 70
             },
             {
@@ -40,7 +40,7 @@ PORTFOLIO_DATA = {
                 "proficiency": 90
             },
             {
-                "name": "Django Framework",
+                "name": "Django",
                 "proficiency": 90
             },
             {
@@ -141,10 +141,10 @@ PORTFOLIO_DATA = {
                 "name": "Docker"
             },
             {
-                "name": "MCP Tool"
+                "name": "MCP"
             },
             {
-                "name": "MCP Tool"
+                "name": "MCP"
             },
             {
                 "name": "Postman"
@@ -169,70 +169,81 @@ PORTFOLIO_DATA = {
     "projects": [
         {
             "title": "NBM-LungNet",
-            "description": "This project focuses on lung cancer and classifying Normal, Benign, and Malignant cases",
+            "description": "Deep-learning system that classifies lung CT scans as normal, benign or malignant. Users choose between ResNet50, DenseNet121 and a custom enhanced CNN in a Django web app.",
             "technologies": [
                 "Python",
-                "Djano",
+                "Django",
                 "ResNet50",
                 "DenseNet121",
-                "EnhancedCNN"
+                "Enhanced CNN"
             ]
         },
         {
             "title": "House Price Prediction",
-            "description": "Utilizes big data to forecast house prices.",
+            "description": "Predicts US house prices with a linear-regression model built on PySpark, served through a Django web app.",
             "technologies": [
                 "Python",
                 "Django",
-                "Liner regression",
-                "BigData",
-                "PySpark"
+                "PySpark",
+                "Linear regression",
+                "Big data"
+            ]
+        },
+        {
+            "title": "Skycast",
+            "description": "AI agent on Google ADK and Gemini that answers weather and air-quality questions for any city from live Open-Meteo data, with activity and clothing advice.",
+            "technologies": [
+                "Python",
+                "Google ADK",
+                "Gemini",
+                "React",
+                "Open-Meteo"
             ]
         },
         {
             "title": "Scoreboard",
-            "description": "An embedded system capable of adjusting game scores.",
+            "description": "Two-player electronic scoreboard on Arduino with seven-segment score displays, an LCD and reset controls, prototyped in Tinkercad.",
             "technologies": [
                 "C++",
+                "Arduino",
                 "Tinkercad"
             ]
         },
         {
             "title": "Sewa Ghar",
-            "description": "A Python-based home service provider web app where users select workers based on their details. (Concept of in driver)",
+            "description": "Home-services marketplace where customers choose workers based on their profiles, modelled on ride-hailing apps like inDrive. Built with Django.",
             "technologies": [
                 "Python",
                 "Django",
+                "JavaScript",
                 "HTML",
-                "CSS",
-                "JavaScript"
+                "CSS"
             ]
         },
         {
-            "title": "Fusion Info tek",
-            "description": "It Company of United states.",
+            "title": "Fusion InfoTek",
+            "description": "Company website for Fusion InfoTek, a US-based IT services firm, built with Django.",
             "technologies": [
                 "Python",
                 "Django",
+                "JavaScript",
                 "HTML",
-                "CSS",
-                "JavaScript"
+                "CSS"
             ]
         },
         {
             "title": "Weather App",
-            "description": "Displays live weather using an API.",
+            "description": "Django app that shows live weather conditions for any city through a third-party weather API.",
             "technologies": [
                 "Python",
                 "Django",
-                "HTML",
-                "CSS",
-                "JavaScript"
+                "JavaScript",
+                "Weather API"
             ]
         },
         {
-            "title": "Mini Apps",
-            "description": "Fun and handy tools like Date Converter, Rasifal, and Love Calculator. Easily convert dates, check your horoscope, or test love compatibility in seconds.",
+            "title": "Everyday tools",
+            "description": "Free utilities on this site: Nepali BS/AD date converter, live weather, daily Rasifal and a love calculator.",
             "technologies": [
                 "Python",
                 "Django",
@@ -243,21 +254,20 @@ PORTFOLIO_DATA = {
         },
         {
             "title": "Smart Car Parking System",
-            "description": "Automatically assigns parking slots and opens doors when slots are free.",
+            "description": "Arduino system that detects free slots with sensors, assigns a slot to each arriving car and opens the gate automatically.",
             "technologies": [
                 "Arduino",
                 "C++",
-                "Sensors",
-                "IoT"
+                "Sensors"
             ]
         },
         {
             "title": "Gesture Control System",
-            "description": "Controls video using sensors.",
+            "description": "Controls video playback with hand gestures, read by ultrasonic sensors on an Arduino.",
             "technologies": [
-                "Ultrasonic Sensor",
                 "Arduino",
-                "C++ language"
+                "C++",
+                "Ultrasonic sensors"
             ]
         }
     ],
@@ -265,33 +275,33 @@ PORTFOLIO_DATA = {
         {
             "title": "Software Engineer",
             "company": "PortPro",
-            "period": "Nov 2025- Present"
+            "period": "Nov 2025 – Present"
         },
         {
             "title": "Software Engineer (Intern)",
             "company": "PortPro",
-            "period": "Aug 2025 - Nov 2025"
+            "period": "Aug 2025 – Nov 2025"
         },
         {
             "title": "Data Science Intern",
             "company": "Wayspire",
-            "period": "Jan 2024 - May 2024"
+            "period": "Jan 2024 – May 2024"
         },
         {
             "title": "IT Supporter Intern",
             "company": "Herald College Kathmandu",
-            "period": "Jan 2022 - Dec 2022"
+            "period": "Jan 2022 – Dec 2022"
         }
     ],
     "education": [
         {
-            "degree": "MSc-CS",
+            "degree": "MSc in Computer Science",
             "institution": "Sharda University",
-            "period": "2023 - Present"
+            "period": "2023 – 2025"
         },
         {
             "degree": "BSc (Hons) in Computer Science",
-            "institution": "University Of Wolverhampton",
+            "institution": "University of Wolverhampton",
             "period": "2020 - 2023"
         }
     ],
@@ -623,7 +633,7 @@ HOW TO ANSWER SPECIFIC COMMON QUESTIONS:
 1. Question: What is your higher education?
    Response method: Look into the education list. Use the highest degree.
    Example format:
-   "My highest education is MSc-CS from Sharda University, from 2023 to present."
+   "My highest education is an MSc in Computer Science from Sharda University, completed in 2025."
 
 2. Question: How many skills do you have?
    Response method: Count technical, soft, languages, and tools.
@@ -749,12 +759,12 @@ Act as a professional AI representative of Prasiddha's portfolio and provide cor
     tools=[get_portfolio_data],
 )
 
-def get_agent_prompt(user_message, portfolio_data=None):
+def get_agent_prompt(user_message, portfolio_data=None, history=None):
     """Generate the full prompt for the agent with user message and portfolio data"""
     if portfolio_data is None:
         portfolio_data = PORTFOLIO_DATA
     
-    portfolio_data_str = json.dumps(portfolio_data, indent=2)
+    portfolio_data_str = json.dumps(portfolio_data, separators=(",", ":"))
     
     # Get the agent's instruction
     agent_instruction = root_agent.instruction if hasattr(root_agent, 'instruction') else ""
@@ -916,6 +926,12 @@ def get_agent_prompt(user_message, portfolio_data=None):
             
             current_time_info = f"\n\nIMPORTANT: The user is asking what you are doing right now. The current time is {dt_info['current_time']} ({dt_info['current_hour']}:{dt_info['current_minute']:02d} in 24-hour format), which is {time_context} time.\n\nRespond naturally and conversationally about what you might typically be doing at this time. Be specific but not overly detailed. Examples based on the time:\n- Morning (6 AM - 12 PM): 'I am working on my projects' or 'I am coding and developing new features'\n- Afternoon (12 PM - 6 PM): 'I am working on my projects' or 'I am developing software solutions'\n- Evening (6 PM - 10 PM): 'I am working on personal projects' or 'I am coding'\n- Night (10 PM - 6 AM): 'I am working on side projects' or 'I am coding'\n\nKeep it natural, brief, and in first person. DO NOT mention that you don't have daily routine information. DO NOT repeat the same generic response. Vary your response naturally based on the time of day."
     
+    if history:
+        convo = "\n".join(f"{'Visitor' if t['role'] == 'user' else 'You'}: {t['text']}" for t in history)
+        current_time_info += f"\n\nCONVERSATION SO FAR (use it to resolve follow-up questions):\n{convo}"
+
+    current_time_info += "\n\nFORMAT: Keep answers short (1-4 sentences). Use '- ' bullet lines for lists, and 'Label: value' inside bullets for contact details or named items. Write full URLs. No headings or tables."
+
     # Combine instruction with user message and data
     # If we have current time info, put it BEFORE the question for better visibility
     if current_time_info:

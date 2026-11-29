@@ -99,7 +99,7 @@
     }));
   }
 
-  // AI chat (POST /api/chat/ {message} -> {success, response}).
+  // AI chat (POST /api/chat/ {message, history} -> {success, response}).
   const chatBtn = $('#chat-icon-btn');
   const chatPanel = $('#chat-panel');
   if (chatBtn && chatPanel) {
@@ -107,42 +107,121 @@
     const form = $('#chat-form');
     const input = $('#chat-input');
     const send = $('#chat-send-btn');
+    const suggest = $('#chat-suggest');
+    const history = [];
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const CONTACT = { email: 'i-mail', mail: 'i-mail', phone: 'i-phone', mobile: 'i-phone', linkedin: 'i-linkedin', github: 'i-github', location: 'i-pin', address: 'i-pin' };
+    const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', id === 'i-github' ? 'icon fill' : 'icon'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', `#${id}`); s.appendChild(u); return s; };
+    const hrefFor = (label, value) => {
+      const k = label.toLowerCase();
+      if (/^https?:\/\//.test(value)) return value;
+      if (k === 'email' || k === 'mail' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return `mailto:${value}`;
+      if (k === 'phone' || k === 'mobile') return `tel:${value.replace(/[^\d+]/g, '')}`;
+      if (k === 'location' || k === 'address') return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(value)}`;
+      return null;
+    };
+    const prettyUrl = (u) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    // Inline: **bold**, URLs and emails become links. DOM only, never innerHTML.
+    const inline = (parent, text) => {
+      const re = /(\*\*[^*]+\*\*|https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+)/g;
+      let last = 0, m;
+      while ((m = re.exec(text))) {
+        if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const t = m[0];
+        if (t.startsWith('**')) parent.appendChild(el('strong', null, t.slice(2, -2)));
+        else {
+          const url = t.replace(/[.,]+$/, '');
+          const a = el('a', null, t.includes('@') && !t.startsWith('http') ? url : prettyUrl(url));
+          a.href = t.startsWith('http') ? url : `mailto:${url}`;
+          if (t.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+          parent.appendChild(a);
+          if (url.length < t.length) parent.appendChild(document.createTextNode(t.slice(url.length)));
+        }
+        last = m.index + t.length;
+      }
+      if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    };
+    const ITEM = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/;
+    const PAIR = /^\*{0,2}([^:*]{2,48}?)\*{0,2}\s*:\s+(.+)$/;
+    const renderReply = (box, text) => {
+      const lines = text.replace(/\r/g, '').split('\n');
+      let i = 0;
+      while (i < lines.length) {
+        if (!lines[i].trim()) { i++; continue; }
+        if (!ITEM.test(lines[i])) { const p = el('p'); inline(p, lines[i].trim()); box.appendChild(p); i++; continue; }
+        const items = [];
+        while (i < lines.length && ITEM.test(lines[i])) { items.push(lines[i].match(ITEM)[1].trim()); i++; }
+        const pairs = items.map((t) => t.match(PAIR));
+        if (pairs.every((p) => p && CONTACT[p[1].trim().toLowerCase()])) {
+          const grid = el('div', 'reply-contacts');
+          pairs.forEach(([, label, value]) => {
+            const href = hrefFor(label.trim(), value.trim());
+            const card = el(href ? 'a' : 'div', 'reply-contact');
+            if (href) { card.href = href; if (href.startsWith('http')) { card.target = '_blank'; card.rel = 'noopener'; } }
+            card.appendChild(icon(CONTACT[label.trim().toLowerCase()]));
+            const body = el('span');
+            body.append(el('small', null, label.trim()), el('span', null, /^https?:/.test(value.trim()) ? prettyUrl(value.trim()) : value.trim()));
+            card.appendChild(body);
+            grid.appendChild(card);
+          });
+          box.appendChild(grid);
+        } else if (pairs.filter(Boolean).length >= Math.ceil(items.length / 2)) {
+          const list = el('ol', 'reply-items');
+          items.forEach((t, n) => {
+            const li = el('li');
+            const p = t.match(PAIR);
+            li.appendChild(el('span', 'reply-num', String(n + 1).padStart(2, '0')));
+            const body = el('div');
+            if (p) { body.appendChild(el('strong', null, p[1].trim())); const d = el('p'); inline(d, p[2]); body.appendChild(d); } else inline(body, t);
+            li.appendChild(body);
+            list.appendChild(li);
+          });
+          box.appendChild(list);
+        } else {
+          const ul = el('ul', 'reply-list');
+          items.forEach((t) => { const li = el('li'); inline(li, t); ul.appendChild(li); });
+          box.appendChild(ul);
+        }
+      }
+    };
+    const scroll = () => { log.scrollTop = log.scrollHeight; };
+    const bubble = (who) => { const b = el('div', `bubble ${who}`); log.appendChild(b); scroll(); return b; };
     const setOpen = (open) => {
       chatPanel.hidden = !open;
       chatBtn.setAttribute('aria-expanded', String(open));
       if (open) input.focus();
     };
-    const bubble = (text, who) => {
-      const p = document.createElement('p');
-      p.className = `bubble ${who}`;
-      p.textContent = text;
-      log.appendChild(p);
-      log.scrollTop = log.scrollHeight;
-      return p;
+    const ask = async (message) => {
+      if (!message || send.disabled) return;
+      if (suggest) suggest.remove();
+      bubble('me').appendChild(el('p', null, message));
+      input.value = '';
+      send.disabled = true;
+      const typing = bubble('bot typing');
+      typing.setAttribute('aria-label', 'Typing');
+      typing.append(el('span'), el('span'), el('span'));
+      const started = performance.now();
+      let reply;
+      try {
+        const { data } = await postJSON('/api/chat/', { message, history: history.slice(-6) });
+        reply = (data && (data.response || data.error)) || 'Sorry, I could not answer that right now.';
+      } catch {
+        reply = 'Network error. Please try again.';
+      }
+      typing.remove();
+      const b = bubble('bot');
+      renderReply(b, reply);
+      b.appendChild(el('span', 'reply-meta', `${((performance.now() - started) / 1000).toFixed(1)}s`));
+      history.push({ role: 'user', text: message }, { role: 'bot', text: reply });
+      scroll();
+      send.disabled = false;
+      input.focus();
     };
     chatBtn.addEventListener('click', () => setOpen(chatPanel.hidden));
     $('#chat-close-btn').addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chatPanel.hidden) setOpen(false); });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const message = input.value.trim();
-      if (!message) return;
-      bubble(message, 'me');
-      input.value = '';
-      send.disabled = true;
-      const typing = bubble('Thinking…', 'bot typing');
-      try {
-        const { data } = await postJSON('/api/chat/', { message });
-        typing.remove();
-        bubble((data && (data.response || data.error)) || 'Sorry, I could not answer that right now.', 'bot');
-      } catch {
-        typing.remove();
-        bubble('Network error. Please try again.', 'bot');
-      } finally {
-        send.disabled = false;
-        input.focus();
-      }
-    });
+    if (suggest) suggest.addEventListener('click', (e) => { const q = e.target.closest('button')?.dataset.q; if (q) ask(q); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value.trim()); });
   }
 
   // Post page: like, comments, lightbox.
