@@ -1,0 +1,10 @@
+# cPanel runs these tasks after each pull. git archive exports tracked files only,
+# so .env, db.sqlite3, media/ and venv/ in the live folder are never touched.
+---
+deployment:
+  tasks:
+    - export LIVE=/home/regmipra/Portfolio
+    - export VENV=/home/regmipra/virtualenv/Portfolio/3.11/bin/activate
+    - git archive --format=tar HEAD | tar -x -C $LIVE --exclude=.github --exclude=.cpanel.yml
+    - cd $LIVE && . $VENV && pip install -q -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
+    - mkdir -p $LIVE/tmp && touch $LIVE/tmp/restart.txt
