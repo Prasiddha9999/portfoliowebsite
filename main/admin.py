@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     Contact, Education, Experience, Project, About, DailyHoroscope,
     PersonalInfo, Skill, Service, SiteConfiguration, Expertise, ChatConfiguration, Interest,
-    Post, PostComment, PostLike
+    Post, PostComment, PostLike, SharedPage
 )
 
 @admin.register(Contact)
@@ -505,3 +505,20 @@ class InterestAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+
+@admin.register(SharedPage)
+class SharedPageAdmin(admin.ModelAdmin):
+    list_display = ['name', 'title', 'open_link', 'is_active', 'updated_at']
+    list_filter = ['is_active']
+    search_fields = ['name', 'title']
+    readonly_fields = ['open_link', 'created_at', 'updated_at']
+    fields = ['name', 'title', 'html_file', 'is_active', 'open_link', 'created_at', 'updated_at']
+
+    @admin.display(description='Link')
+    def open_link(self, obj):
+        from django.utils.html import format_html
+        if not obj or not obj.pk:
+            return '-'
+        return format_html('<a href="/{0}" target="_blank" rel="noopener">regmicode.com/{0}</a>', obj.name)
+
