@@ -618,3 +618,70 @@ class PostLike(models.Model):
         verbose_name_plural = "Post Likes"
         unique_together = ['post', 'ip_address']  # One like per IP per post
         ordering = ['-created_at']
+
+
+SHARED_PAGE_NAME_RE = r'[a-z0-9]+(?:-[a-z0-9]+)*'
+SHARED_PAGE_RESERVED = {
+    'admin', 'api', 'static', 'media', 'updates', 'projects', 'services', 'thank-you', 'test-form',
+    'about', 'experience', 'work', 'stack', 'contact', 'tools', 'home', 'index', 'login', 'logout',
+}
+
+
+def _validate_shared_page_file(f):
+    from django.core.exceptions import ValidationError
+    if not f.name.lower().endswith(('.html', '.htm')):
+        raise ValidationError('Upload an .html file.')
+    if f.size > 10 * 1024 * 1024:
+        raise ValidationError('The file must be 10 MB or smaller.')
+
+
+class SharedPage(models.Model):
+    """An uploaded HTML file served at regmicode.com/<name>. Not linked anywhere on the site."""
+    name = models.SlugField(
+        max_length=80, unique=True,
+        help_text="The page opens at regmicode.com/<name>. Lowercase letters, numbers and hyphens, e.g. artifact1.",
+    )
+    title = models.CharField(max_length=200, blank=True, help_text="Only shown here in admin.")
+    html_file = models.FileField(upload_to='shared_pages/', validators=[_validate_shared_page_file],
+                                 help_text=".html file, up to 10 MB.")
+    is_active = models.BooleanField(default=True, help_text="Untick to take the page offline without deleting it.")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Shared HTML page"
+        verbose_name_plural = "Shared HTML pages"
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        import re
+        from django.core.exceptions import ValidationError
+        from django.urls import Resolver404, resolve
+        name = (self.name or '').lower()
+        self.name = name
+        if not re.fullmatch(SHARED_PAGE_NAME_RE, name):
+            raise ValidationError({'name': 'Use lowercase letters, numbers and single hyphens, e.g. artifact1.'})
+        if name in SHARED_PAGE_RESERVED:
+            raise ValidationError({'name': f'"{name}" is already used by the site. Pick another name.'})
+        try:
+            match = resolve(f'/{name}/')
+        except Resolver404:
+            match = None
+        if match and match.url_name != 'shared_page':
+            raise ValidationError({'name': f'"{name}" is already used by the site. Pick another name.'})
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old = SharedPage.objects.filter(pk=self.pk).values_list('html_file', flat=True).first()
+            if old and old != self.html_file.name:
+                self.html_file.storage.delete(old)
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        storage, path = self.html_file.storage, self.html_file.name
+        super().delete(*args, **kwargs)
+        if path:
+            storage.delete(path)

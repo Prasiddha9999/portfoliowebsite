@@ -1343,3 +1343,37 @@ def manifest_json(request):
         raise Http404(error_msg)
 
 
+
+
+# Uploaded pages run in a sandboxed, opaque origin so their scripts can't use the
+# visitor's session on this site (admin included).
+SHARED_PAGE_CSP = ("sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox "
+                   "allow-modals allow-downloads")
+
+
+def shared_page(request, name):
+    """Serve an uploaded HTML page at /<name>. Unlisted: not in nav or sitemap, and noindex."""
+    from django.http import HttpResponse, HttpResponsePermanentRedirect
+    from django.urls import Resolver404, resolve
+    from .models import SharedPage
+    page = SharedPage.objects.filter(name=name, is_active=True).first()
+    if page is None:
+        # Keep APPEND_SLASH behaviour for real routes, e.g. /admin -> /admin/.
+        try:
+            if resolve(f'/{name}/').url_name != 'shared_page':
+                return HttpResponsePermanentRedirect(f'/{name}/')
+        except Resolver404:
+            pass
+        raise Http404('Page not found')
+    try:
+        with page.html_file.open('rb') as fh:
+            body = fh.read()
+    except (FileNotFoundError, OSError):
+        raise Http404('Page not found')
+    response = HttpResponse(body, content_type='text/html; charset=utf-8')
+    response['Content-Security-Policy'] = SHARED_PAGE_CSP
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    response['Referrer-Policy'] = 'no-referrer'
+    response['Cache-Control'] = 'no-cache'
+    response['X-Frame-Options'] = 'SAMEORIGIN'
+    return response
